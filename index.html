@@ -239,7 +239,7 @@ nav button.on{background:var(--card);color:var(--gold)}
 <script>
 {
 const G=window.GAME, TG=window.Telegram&&Telegram.WebApp, INIT=TG&&TG.initData||'';
-const ONLINE=!!INIT, KEY='raccoin-demo-v1';
+let ONLINE=!!INIT; const KEY='raccoin-demo-v1';
 const API='https://huagtezcldgqydbpfwky.supabase.co/functions/v1/raccoin';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -249,7 +249,7 @@ const COL=['#ffc43d','#5fd3ff','#ff8a5c','#b7f06a'];
 
 let S=G.fresh(), friends=0, friendList=[], tasksDone={}, me=null, cfg={bot:'',channel:'',channelUrl:''}, claims=[];
 if(TG){try{TG.ready();TG.expand();TG.setHeaderColor('#2a0c17');TG.setBackgroundColor('#2a0c17')}catch(e){}}
-if(!ONLINE)$('demo').style.display='block';
+
 
 async function api(path,body){
   const r=await fetch(API+'/'+path,{method:body?'POST':'GET',headers:{'X-Init-Data':INIT,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
@@ -413,11 +413,12 @@ function gReact(){
 
 // ---------- запуск ----------
 async function boot(){
-  if(ONLINE){try{const d=await api('state');apply(d);if(d.notice)setTimeout(()=>toast(d.notice),400)}catch(e){toast('Нет связи с сервером, прогресс сохранится позже')}}
-  else{try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){S=Object.assign(G.fresh(),r.S);tasksDone=r.tasks||r.tasksDone||{}}}catch(e){}
+  if(ONLINE){try{const d=await api('state');apply(d);if(d.notice)setTimeout(()=>toast(d.notice),400)}catch(e){ONLINE=false}}
+  if(!ONLINE){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){S=Object.assign(G.fresh(),r.S);tasksDone=r.tasks||r.tasksDone||{}}}catch(e){}
     const away=Math.min((Date.now()-S.saved)/1000,G.OFFLINE_HOURS*3600),inc=G.pph(S)*away/3600;S.energy=Math.min(G.maxEn(S),S.energy+away*G.regen(S));
     if(inc>=1){earn(inc);setTimeout(()=>toast('Пока вас не было: +'+fmt(inc)),400)}}
   if(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user)$('ava').textContent=(TG.initDataUnsafe.user.first_name||'R')[0];
+  if(!ONLINE&&!INIT)$('demo').style.display='block';
   render();
   let last=Date.now(),tick=0;
   setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;S.energy=Math.min(G.maxEn(S),S.energy+dt*G.regen(S));
