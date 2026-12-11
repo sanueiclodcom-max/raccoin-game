@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Raccoin</title>
+<meta name="claude:search" content="Raccoin: тап-кликер для Telegram в духе Hamster Kombat. Игрок тапает по золотой монете с енотом, прокачивает силу тапа, энергию и карточки пассивного дохода, играет в мини-игры, выполняет задания, приглашает друзей. Вкладки Тап, Прокачка, Игры, Задания, Друзья, Вывод на тёмно-винном фоне с золотом.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: весёлая мобильная игра, сочная и тактильная
+   IDEA: золотой жетон игрового автомата, который давишь пальцем
+   PICTURE: огромная монета с енотом-магнатом в цилиндре, всплывающие +N
+   COLOUR and TYPE: винный фон, золото, голубая энергия; Rubik
+   LAYOUT: шапка с уровнем, баланс, монета, энергия, нижнее меню из 6 вкладок */
+:root{color-scheme:dark;--bg:#2a0c17;--bg2:#3d1424;--card:#4a1a2c;--line:#6b2b42;--ink:#fff4e6;--mut:#d9b8c0;--gold:#ffc43d;--gold2:#e08a00;--sky:#5fd3ff;--red:#ff5a4e;--ok:#8fd14f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 30%,#5a1a32 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit;border:0}button{cursor:pointer}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.wrap{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:12px 14px 96px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;gap:10px;align-items:center}
+.ava{width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center;flex:none;font-weight:900;color:var(--gold)}
+.lvl{flex:1}.lvl b{font-size:15px}.lvl small{color:var(--mut);font-size:13px}
+.bar{height:8px;border-radius:9px;background:#1a060d;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:9px;transition:width .3s}
+.pph{background:var(--card);border-radius:14px;padding:6px 12px;text-align:right;flex:none}
+.pph small{display:block;color:var(--mut);font-size:13px}.pph b{color:var(--gold);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stats div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.stats small{display:block;color:var(--mut);font-size:13px}.stats b{font-size:15px}
+.demo{background:#5a3a00;color:#ffe2a3;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:10px;display:none}
+</style>
+<div class="demo" id="demo">Демо-режим: игра открыта не в Telegram, прогресс хранится только в этом браузере.</div>
+<header class="top">
+  <div class="ava" id="ava">R</div>
+  <div class="lvl"><b id="lvlName">Новичок</b> <small id="lvlNum">1/10</small><div class="bar"><i id="lvlBar"></i></div></div>
+  <div class="pph"><small>Доход в час</small><b class="num" id="pph">+0</b></div>
+</header>
+<div class="stats">
+  <div><small>За тап</small><b class="num" id="sTap">+1</b></div>
+  <div><small>До уровня</small><b class="num" id="sNext">5K</b></div>
+  <div><small>Друзей</small><b class="num" id="sFr">0</b></div>
+</div>
+
+<style>
+.view{display:none;flex:1;flex-direction:column}.view.on{display:flex}
+.bal{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 6px}
+.bal b{font-size:clamp(36px,11vw,52px);font-weight:900;line-height:1.05}
+.coinzone{position:relative;flex:1;display:grid;place-items:center;min-height:290px}
+#coin{width:min(76vw,320px);aspect-ratio:1;border-radius:50%;background:none;padding:0;touch-action:manipulation;transition:transform .08s;filter:drop-shadow(0 18px 40px rgba(255,170,30,.35))}
+#coin.hit{transform:scale(.95)}#coin svg{width:100%;height:100%;display:block;pointer-events:none}
+.fly{position:fixed;pointer-events:none;font-weight:900;font-size:30px;color:#fff;text-shadow:0 2px 0 var(--gold2),0 0 12px rgba(255,196,61,.8);animation:fly .9s ease-out forwards;transform:translate(-50%,-50%);z-index:5}
+@keyframes fly{to{opacity:0;transform:translate(-50%,-160%)}}
+.en{display:flex;align-items:center;gap:10px;margin-top:8px}
+.en .bar{flex:1;height:12px}.en .bar i{background:linear-gradient(90deg,#2a8fd6,var(--sky))}.en b{font-size:15px}
+.chip{background:var(--card);border-radius:14px;padding:10px 14px;min-height:44px;font-weight:500}
+</style>
+<main id="v-tap" class="view on">
+  <div class="bal"><svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><use href="#mini"/></svg><b class="num" id="balance">0</b></div>
+  <div class="coinzone">
+    <button id="coin" aria-label="Тапнуть монету">
+      <svg viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="g1" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff2b3"/><stop offset=".45" stop-color="#ffc43d"/><stop offset="1" stop-color="#c76a00"/></radialGradient>
+          <radialGradient id="g2" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffd86b"/><stop offset="1" stop-color="#e59400"/></radialGradient>
+          <symbol id="racc" viewBox="0 0 100 100">
+            <path d="M18 34 L26 10 L42 28Z M82 34 L74 10 L58 28Z" fill="#6d6670"/>
+            <path d="M24 30 L28 17 L37 28Z M76 30 L72 17 L63 28Z" fill="#2b2530"/>
+            <ellipse cx="50" cy="56" rx="38" ry="32" fill="#9b949e"/>
+            <path d="M14 52 Q30 38 46 52 Q40 66 26 66 Q14 62 14 52Z M86 52 Q70 38 54 52 Q60 66 74 66 Q86 62 86 52Z" fill="#2b2530"/>
+            <ellipse cx="50" cy="72" rx="20" ry="15" fill="#f3eee9"/>
+            <circle cx="33" cy="54" r="6" fill="#fff"/><circle cx="67" cy="54" r="6" fill="#fff"/>
+            <circle cx="34" cy="55" r="3.4" fill="#1b141c"/><circle cx="66" cy="55" r="3.4" fill="#1b141c"/>
+            <ellipse cx="50" cy="66" rx="5" ry="3.6" fill="#1b141c"/>
+            <path d="M43 74 Q50 80 57 74" stroke="#1b141c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          </symbol>
+          <symbol id="mini" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="url(#g1)" stroke="#a85500" stroke-width="4"/><circle cx="50" cy="50" r="34" fill="none" stroke="#fff3c4" stroke-opacity=".5" stroke-width="3"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="900" fill="#8a4500" font-family="Rubik,sans-serif">R</text></symbol>
+        </defs>
+        <circle cx="100" cy="104" r="94" fill="#8a4500"/>
+        <circle cx="100" cy="98" r="94" fill="url(#g1)"/>
+        <circle cx="100" cy="98" r="78" fill="url(#g2)" stroke="#fff3c4" stroke-opacity=".55" stroke-width="3"/>
+        <use href="#racc" x="42" y="50" width="116" height="116"/>
+        <rect x="70" y="30" width="60" height="34" rx="4" fill="#1b141c"/>
+        <rect x="58" y="60" width="84" height="9" rx="4" fill="#1b141c"/>
+        <rect x="70" y="52" width="60" height="7" fill="#ff5a4e"/>
+        <ellipse cx="74" cy="66" rx="40" ry="14" fill="#fff" opacity=".12" transform="rotate(-20 74 66)"/>
+      </svg>
+    </button>
+  </div>
+  <div class="en">
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#5fd3ff"/></svg>
+    <b class="num" id="enTxt">1000 / 1000</b>
+    <div class="bar"><i id="enBar" style="width:100%"></i></div>
+    <button class="chip" data-go="up">Прокачка</button>
+  </div>
+</main>
+
+<style>
+h2{font-size:clamp(24px,6vw,32px);line-height:1.05;margin:18px 0 4px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 8px}
+.sub{color:var(--mut);margin:0 0 12px;font-size:15px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tabs button{flex:none;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px}
+.tabs button.on{background:var(--gold);color:#3a1a00;border-color:var(--gold);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.card:disabled{opacity:.55;cursor:not-allowed}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:20px;color:#2a0c17;flex:none}
+.card b{font-size:15px;line-height:1.2}.card small{color:var(--mut);font-size:13px}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.price{color:var(--gold);font-weight:700}.lock{color:var(--red);font-size:13px}
+</style>
+<section id="v-up" class="view">
+  <h2>Прокачка</h2>
+  <p class="sub">Уровни без потолка. Каждый мультитап добавляет +1 к каждому клику.</p>
+  <div class="grid" id="boostGrid"></div>
+  <h3>Карточки дохода</h3>
+  <p class="sub">Приносят монеты каждый час, даже когда вы не в игре (до 3 часов офлайн).</p>
+  <div class="tabs" id="catTabs"></div>
+  <div class="grid" id="cardGrid"></div>
+</section>
+
+<style>
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left;width:100%}
+.item .t{flex:1}.item b{display:block;font-size:15px}.item small{color:var(--mut);font-size:13px}
+.item .go{background:var(--gold);color:#3a1a00;font-weight:700;border-radius:12px;padding:10px 14px;min-height:44px;flex:none}
+.item .go:disabled{background:var(--card);color:var(--mut)}
+.item .done{color:var(--ok);font-weight:700;flex:none}
+</style>
+<section id="v-games" class="view">
+  <h2>Мини-игры</h2>
+  <p class="sub">Играйте и получайте монеты. У каждой игры 5 попыток в день.</p>
+  <div class="list" id="gameList"></div>
+</section>
+
+<style>
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.day{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.day small{display:block;color:var(--mut);font-size:13px}.day b{font-size:14px}
+.day.done{background:#3b4a1a;border-color:#7fa13a}.day.now{border:2px solid var(--gold)}
+.big{width:100%;margin-top:14px;background:var(--gold);color:#3a1a00;font-weight:900;border-radius:16px;padding:16px;font-size:17px;min-height:52px}
+.big:disabled{background:var(--card);color:var(--mut)}
+</style>
+<section id="v-tasks" class="view">
+  <h2>Задания</h2>
+  <p class="sub">Ежедневная награда растёт, если заходить каждый день подряд.</p>
+  <div class="days" id="days"></div>
+  <button class="big" id="claim">Забрать</button>
+  <h3>Подписки</h3>
+  <div class="list" id="taskList"></div>
+</section>
+
+<style>
+.ref{background:linear-gradient(135deg,#5a1a32,#3d1424);border:1px solid var(--line);border-radius:20px;padding:16px}
+.ref .r{margin:6px 0;font-size:15px}
+.ref .r b{color:var(--gold)}
+.ref .btns{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.ref .btns button{border-radius:14px;padding:12px;min-height:48px;font-weight:700}
+.ref .btns .p{background:var(--gold);color:#3a1a00}.ref .btns .c{background:var(--card)}
+.empty{color:var(--mut);text-align:center;padding:24px 8px;font-size:15px}
+</style>
+<section id="v-friends" class="view">
+  <h2>Друзья</h2>
+  <p class="sub">Приглашайте друзей и прокачивайтесь вместе.</p>
+  <div class="ref">
+    <div class="r">За каждого друга: <b class="num" id="refB1"></b> монет вам и ему</div>
+    <div class="r">Друг с Telegram Premium: <b class="num" id="refB2"></b> монет</div>
+    <div class="r">И навсегда <b>+1 к силе тапа</b> за каждого друга</div>
+    <div class="btns"><button class="p" id="invite">Пригласить друга</button><button class="c" id="copyLink">Копировать</button></div>
+  </div>
+  <h3>Ваши друзья (<span id="frCount">0</span>)</h3>
+  <div class="list" id="friendList"><div class="empty">Пока никого. Отправьте другу ссылку.</div></div>
+</section>
+
+<style>
+.wd{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center}
+.wd b{display:block;font-size:clamp(30px,9vw,44px);font-weight:900;margin:6px 0}
+.wd input{width:100%;background:#1a060d;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;margin-top:12px;color:var(--mut)}
+.soon{display:inline-block;background:#5a3a00;color:#ffe2a3;border-radius:10px;padding:4px 10px;font-size:13px;font-weight:700}
+</style>
+<section id="v-wd" class="view">
+  <h2>Вывод</h2>
+  <p class="sub">Здесь будет вывод монет на кошелёк.</p>
+  <div class="wd">
+    <span class="soon">Скоро</span>
+    <small style="display:block;color:var(--mut);margin-top:10px">Ваш баланс</small>
+    <b class="num" id="wdBal">0</b>
+    <input disabled placeholder="Адрес кошелька: подключение позже">
+    <button class="big" disabled>Вывести</button>
+  </div>
+  <p class="sub" style="margin-top:14px">Сейчас монеты игровые и не имеют денежной стоимости. Вывод пока не подключён.</p>
+</section>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:4}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;background:#1c0710;border:1px solid var(--line);border-radius:20px;padding:4px}
+nav button{background:none;border-radius:14px;padding:7px 0;min-height:54px;font-size:13px;letter-spacing:-.4px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden;white-space:nowrap}
+nav button svg{width:22px;height:22px;flex:none}
+nav button.on{background:var(--card);color:var(--gold)}
+@media(max-width:400px){nav button{font-size:12px;letter-spacing:-.3px}}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%);background:var(--ink);color:var(--bg);font-weight:700;padding:12px 18px;border-radius:14px;transition:transform .3s;z-index:20;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;padding:14px}
+.ov.on{display:flex}
+.ovh{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:520px;width:100%;margin:0 auto}
+.ovh b{font-size:20px}.ovh button{background:var(--card);border-radius:12px;padding:10px 14px;min-height:44px}
+#stage{flex:1;max-width:520px;width:100%;margin:12px auto 0;position:relative;display:flex;flex-direction:column}
+#stage canvas{width:100%;flex:1;border-radius:18px;background:#1c0710;touch-action:none}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:auto 0}
+.mem button{aspect-ratio:1;border-radius:14px;background:var(--card);font-size:30px;font-weight:900}
+.mem button.open{background:var(--gold);color:#3a1a00}.mem button.ok{background:#3b4a1a;color:var(--ok)}
+.react{flex:1;border-radius:18px;display:grid;place-items:center;text-align:center;font-size:24px;font-weight:900;padding:20px}
+.ginfo{text-align:center;color:var(--mut);margin:8px 0;font-size:15px}
+</style>
+</div>
+<nav aria-label="Разделы"><div>
+  <button data-go="tap" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg><span>Тап</span></button>
+  <button data-go="up"><svg viewBox="0 0 24 24"><path d="M12 3 4 12h5v9h6v-9h5z" fill="currentColor"/></svg><span>Прокачка</span></button>
+  <button data-go="games"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5" fill="currentColor"/><path d="M7 10v5M4.5 12.5h5" stroke="#1c0710" stroke-width="2"/><circle cx="16" cy="11" r="1.4" fill="#1c0710"/><circle cx="18" cy="14" r="1.4" fill="#1c0710"/></svg><span>Игры</span></button>
+  <button data-go="tasks"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="currentColor"/><path d="m8 12 3 3 5-6" stroke="#1c0710" stroke-width="2.2" fill="none"/></svg><span>Задания</span></button>
+  <button data-go="friends"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" fill="currentColor"/><circle cx="17" cy="9" r="3" fill="currentColor"/><path d="M1 21c0-5 4-7 8-7s8 2 8 7zM15 14c4 0 8 2 8 7h-5" fill="currentColor"/></svg><span>Друзья</span></button>
+  <button data-go="wd"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="3" fill="currentColor"/><rect x="14" y="11" width="8" height="5" rx="2" fill="#1c0710"/></svg><span>Вывод</span></button>
+</div></nav>
+<div class="toast" id="toast"></div>
+<div class="ov" id="ov"><div class="ovh"><b id="ovT"></b><button id="ovX">Закрыть</button></div><div id="stage"></div></div>
+
+<script src="game-data.js"></script>
+<script>
+{
+const G=window.GAME, TG=window.Telegram&&Telegram.WebApp, INIT=TG&&TG.initData||'';
+const ONLINE=!!INIT, KEY='raccoin-demo-v1';
+const API='https://huagtezcldgqydbpfwky.supabase.co/functions/v1/raccoin';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{n=Math.floor(n);const a=Math.abs(n);if(a<1e4)return n.toLocaleString('ru-RU');for(const[v,s]of[[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']])if(a>=v)return(n/v).toFixed(n/v<100?1:0).replace('.0','')+s;return String(n)};
+const dkey=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const COL=['#ffc43d','#5fd3ff','#ff8a5c','#b7f06a'];
+
+let S=G.fresh(), friends=0, friendList=[], tasksDone={}, me=null, cfg={bot:'',channel:'',channelUrl:''}, claims=[];
+if(TG){try{TG.ready();TG.expand();TG.setHeaderColor('#2a0c17');TG.setBackgroundColor('#2a0c17')}catch(e){}}
+if(!ONLINE)$('demo').style.display='block';
+
+async function api(path,body){
+  const r=await fetch(API+'/'+path,{method:body?'POST':'GET',headers:{'X-Init-Data':INIT,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error(await r.text());return r.json();
+}
+function apply(d){if(d.state)S=Object.assign(G.fresh(),d.state);if(d.friends!=null)friends=d.friends;if(d.tasks)tasksDone=d.tasks;if(d.me)me=d.me;if(d.config)cfg=d.config}
+let saving=false;
+async function save(){
+  S.saved=Date.now();
+  if(!ONLINE){try{localStorage.setItem(KEY,JSON.stringify({S,tasksDone}))}catch(e){}return}
+  if(saving)return;saving=true;const sent=claims;claims=[];
+  try{const d=await api('state',{state:S,claims:sent});if(d.corrected)apply(d);if(d.friends!=null)friends=d.friends}
+  catch(e){claims=sent.concat(claims)}finally{saving=false}
+}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2300)}
+function haptic(k){try{TG&&TG.HapticFeedback&&TG.HapticFeedback.impactOccurred(k||'light')}catch(e){}}
+function earn(n){const b=G.lvlIdx(S.total);S.coins+=n;S.total+=n;const a=G.lvlIdx(S.total);if(a>b){toast('Новый уровень: '+G.LEVELS[a][0]+'!');haptic('heavy')}}
+const tapPow=()=>G.tapPow(S,friends);
+
+function renderTop(){
+  const i=G.lvlIdx(S.total),cur=G.LEVELS[i][1],nx=G.LEVELS[i+1];
+  $('lvlName').textContent=G.LEVELS[i][0];$('lvlNum').textContent=(i+1)+'/'+G.LEVELS.length;
+  $('lvlBar').style.width=nx?Math.min(100,(S.total-cur)/(nx[1]-cur)*100)+'%':'100%';
+  $('sNext').textContent=nx?fmt(nx[1]-S.total):'макс.';$('sFr').textContent=friends;
+  $('pph').textContent='+'+fmt(G.pph(S));$('sTap').textContent='+'+tapPow();
+  $('balance').textContent=fmt(S.coins);$('wdBal').textContent=fmt(S.coins)+' '+G.TICKER;
+  $('enTxt').textContent=Math.floor(S.energy)+' / '+G.maxEn(S);$('enBar').style.width=(S.energy/G.maxEn(S)*100)+'%';
+}
+let cat=G.CATS[0];
+function renderUp(){
+  const d=dkey();if(S.refDay!==d){S.refDay=d;S.refills=3}
+  const B=[['tap','Мультитап','+1 к каждому клику',G.tapCost(S.tapLvl),'Ур. '+S.tapLvl,'#ffc43d','+'],
+    ['en','Лимит энергии','+500 к запасу',G.enCost(S.enLvl),'Ур. '+S.enLvl,'#5fd3ff','E'],
+    ['regen','Скорость энергии','+1 энергии в секунду',G.regenCost(S.regenLvl),'Ур. '+S.regenLvl,'#ff8a5c','↑'],
+    ['fill','Полная энергия','Восполнить сразу',0,S.refills+'/3 сегодня','#b7f06a','↻']];
+  $('boostGrid').innerHTML=B.map(b=>{const dis=b[0]==='fill'?(S.refills<1||S.energy>=G.maxEn(S)):S.coins<b[3];
+    return `<button class="card" data-boost="${b[0]}" ${dis?'disabled':''}><span class="ic" style="background:${b[5]}">${b[6]}</span><b>${b[1]}</b><small>${b[2]}</small><span class="row"><span class="price num">${b[3]?fmt(b[3]):'Бесплатно'}</span><span>${b[4]}</span></span></button>`}).join('');
+  $('catTabs').innerHTML=G.CATS.map(c=>`<button class="${c===cat?'on':''}" data-cat="${c}">${c}</button>`).join('');
+  const li=G.lvlIdx(S.total);
+  $('cardGrid').innerHTML=G.CARDS.filter(c=>c[1]===cat).map(c=>{
+    const lv=G.cardLvl(S,c[0]),locked=li<c[5],cost=G.cardCost(c,lv),poor=S.coins<cost;
+    return `<button class="card" data-card="${c[0]}" ${locked||poor?'disabled':''}><span class="ic" style="background:${COL[G.CATS.indexOf(c[1])]}">${c[2][0]}</span><b>${c[2]}</b><small>Ур. ${lv} · +${fmt(G.cardInc(c,lv))} в час</small>
+    <span class="row">${locked?`<span class="lock">С уровня «${G.LEVELS[c[5]][0]}»</span>`:`<span class="price num">${fmt(cost)}</span><span>${poor?'мало монет':'Купить'}</span>`}</span></button>`}).join('');
+}
+const GAMES=[['catch','Ловец монет','30 секунд: ловите падающие монеты, избегайте бомб','#ffc43d','C'],
+  ['memory','Память','Найдите все пары карточек за меньшее число ходов','#5fd3ff','M'],
+  ['react','Реакция','Жмите, как только экран станет зелёным, 5 раундов','#b7f06a','R']];
+const uday=()=>new Date().toISOString().slice(0,10);
+const playsLeft=g=>{if(S.games.day!==uday())S.games={day:uday(),plays:{}};return G.GAME_PLAYS-(S.games.plays[g]||0)};
+function renderGames(){
+  $('gameList').innerHTML=GAMES.map(g=>{const l=playsLeft(g[0]);return `<div class="item"><span class="ic" style="background:${g[3]}">${g[4]}</span><span class="t"><b>${g[1]}</b><small>${g[2]} · до ${fmt(G.GAME_MAX[g[0]])} монет</small></span><button class="go" data-play="${g[0]}" ${l<1?'disabled':''}>${l<1?'Завтра':'Играть · '+l}</button></div>`}).join('');
+}
+function renderTasks(){
+  if(S.lastClaim!==dkey()&&S.lastClaim!==dkey(-1))S.streak=0;
+  const claimed=S.lastClaim===dkey(),next=claimed?S.streak:S.streak+1;
+  $('days').innerHTML=G.DAILY.map((v,i)=>{const n=i+1,done=n<=S.streak,now=!claimed&&n===Math.min(next,G.DAILY.length);
+    return `<div class="day ${done?'done':''} ${now?'now':''}"><small>День ${n}</small><b class="num">${fmt(v)}</b></div>`}).join('');
+  $('claim').disabled=claimed;$('claim').textContent=claimed?'Приходите завтра':'Забрать '+fmt(G.DAILY[Math.min(next,G.DAILY.length)-1]);
+  const ch=cfg.channel||'@raccoin_channel';
+  if(ONLINE&&!cfg.channel){$('taskList').innerHTML='<div class="empty">Новые задания скоро появятся.</div>';return}
+  $('taskList').innerHTML=`<div class="item"><span class="ic" style="background:#5fd3ff">T</span><span class="t"><b>Подписаться на канал ${esc(ch)}</b><small>+${fmt(G.TASK_BONUS)} монет</small></span>${tasksDone.channel?'<span class="done">Готово</span>':`<button class="go" id="taskGo">${taskOpened?'Проверить':'Открыть'}</button>`}</div>`;
+}
+let taskOpened=false;
+function renderFriends(){
+  $('refB1').textContent=fmt(G.REF_BONUS);$('refB2').textContent=fmt(G.REF_BONUS_PREMIUM);$('frCount').textContent=friends;
+  if(friendList.length)$('friendList').innerHTML=friendList.map(f=>`<div class="item"><span class="ic" style="background:#ff8a5c">${esc((f.name||'?')[0])}</span><span class="t"><b>${esc(f.name||'Игрок')}</b><small>${f.premium?'Premium · ':''}+${fmt(f.premium?G.REF_BONUS_PREMIUM:G.REF_BONUS)}</small></span></div>`).join('');
+}
+let view='tap';
+function render(){renderTop();({up:renderUp,games:renderGames,tasks:renderTasks,friends:renderFriends})[view]?.()}
+async function go(v){view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));scrollTo(0,0);render();
+  if(v==='friends'&&ONLINE){try{await save();const d=await api('friends');friendList=d.list;friends=d.count;renderFriends()}catch(e){}}}
+
+const refLink=()=>me&&cfg.bot?`https://t.me/${cfg.bot}?start=ref_${me.id}`:'';
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.go)go(t.dataset.go);
+  if(t.dataset.cat){cat=t.dataset.cat;renderUp()}
+  if(t.dataset.card&&!t.disabled){const c=G.CARDS.find(x=>x[0]===t.dataset.card),lv=G.cardLvl(S,c[0]),cost=G.cardCost(c,lv);
+    if(S.coins>=cost){S.coins-=cost;S.cards[c[0]]=lv+1;haptic('medium');toast(c[2]+': уровень '+(lv+1));save();render()}}
+  if(t.dataset.boost&&!t.disabled){const k=t.dataset.boost;
+    if(k==='tap'&&S.coins>=G.tapCost(S.tapLvl)){S.coins-=G.tapCost(S.tapLvl);S.tapLvl++;toast('Клик теперь +'+tapPow())}
+    if(k==='en'&&S.coins>=G.enCost(S.enLvl)){S.coins-=G.enCost(S.enLvl);S.enLvl++;toast('Энергия: '+G.maxEn(S))}
+    if(k==='regen'&&S.coins>=G.regenCost(S.regenLvl)){S.coins-=G.regenCost(S.regenLvl);S.regenLvl++;toast('Энергия: +'+G.regen(S)+' в секунду')}
+    if(k==='fill'&&S.refills>0){S.refills--;S.energy=G.maxEn(S);toast('Энергия восполнена')}
+    haptic('medium');save();render()}
+  if(t.dataset.play&&!t.disabled)startGame(t.dataset.play);
+  if(t.id==='taskGo'){
+    if(!taskOpened){taskOpened=true;const u=cfg.channelUrl||'https://t.me/telegram';if(TG&&TG.openTelegramLink&&u.startsWith('https://t.me/'))TG.openTelegramLink(u);else window.open(u,'_blank');renderTasks();return}
+    if(!ONLINE){tasksDone.channel=true;earn(G.TASK_BONUS);toast('Демо: +'+fmt(G.TASK_BONUS));save();render();return}
+    try{await save();const d=await api('task',{task:'channel'});if(d.ok){apply(d);toast('Подписка подтверждена: +'+fmt(G.TASK_BONUS))}else toast('Подписка не найдена. Подпишитесь и проверьте снова');render()}catch(err){toast('Не удалось проверить, попробуйте позже')}
+  }
+  if(t.id==='invite'){const l=refLink();if(!l){toast('Ссылка появится, когда игра откроется в Telegram');return}
+    const txt=`Играй в ${G.NAME}: тапай монету, прокачивайся и получай бонус ${fmt(G.REF_BONUS)} монет!`;
+    TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent(txt))}
+  if(t.id==='copyLink'){const l=refLink();if(!l){toast('Ссылка появится, когда игра откроется в Telegram');return}
+    try{await navigator.clipboard.writeText(l);toast('Ссылка скопирована')}catch(err){toast(l)}}
+});
+$('claim').onclick=()=>{if(S.lastClaim===dkey())return;if(S.lastClaim!==dkey(-1))S.streak=0;S.streak++;
+  const v=G.DAILY[Math.min(S.streak,G.DAILY.length)-1];earn(v);S.lastClaim=dkey();S.lastClaimAt=Date.now();claims.push({t:'daily',amt:v});
+  toast('Награда дня '+S.streak+': +'+fmt(v));haptic('heavy');save();render()};
+
+const coin=$('coin');
+coin.addEventListener('pointerdown',e=>{
+  e.preventDefault();const p=tapPow();
+  if(S.energy<p){toast('Нет энергии: подождите или возьмите буст');return}
+  S.energy-=p;earn(p);haptic('light');
+  const f=document.createElement('div');f.className='fly';f.textContent='+'+p;const r=coin.getBoundingClientRect();
+  f.style.left=(e.clientX||r.left+r.width/2)+'px';f.style.top=(e.clientY||r.top+r.height/2)+'px';
+  document.body.appendChild(f);setTimeout(()=>f.remove(),900);
+  coin.classList.add('hit');setTimeout(()=>coin.classList.remove('hit'),80);renderTop();
+});
+
+// ---------- мини-игры ----------
+let gameStop=null;
+function closeGame(){if(gameStop)gameStop();gameStop=null;$('ov').classList.remove('on');render()}
+$('ovX').onclick=closeGame;
+function finish(g,reward){
+  reward=Math.max(0,Math.min(G.GAME_MAX[g],Math.round(reward)));
+  S.games.plays[g]=(S.games.plays[g]||0)+1;if(reward>0){earn(reward);claims.push({t:'game',g,amt:reward})}
+  save();gameStop=null;
+  $('stage').innerHTML=`<div class="react" style="background:var(--bg2)"><div>Награда<br><span style="color:var(--gold);font-size:44px">+${fmt(reward)}</span><br><small style="font-size:15px;color:var(--mut)">Осталось попыток сегодня: ${playsLeft(g)}</small></div></div><button class="big" id="again">Готово</button>`;
+  $('again').onclick=closeGame;haptic('heavy');
+}
+function startGame(g){if(playsLeft(g)<1)return;$('ovT').textContent=GAMES.find(x=>x[0]===g)[1];$('ov').classList.add('on');({catch:gCatch,memory:gMemory,react:gReact})[g]()}
+
+function gCatch(){
+  $('stage').innerHTML='<div class="ginfo" id="ci">Счёт: 0 · 30 с</div><canvas id="cv"></canvas>';
+  const cv=$('cv'),cx=cv.getContext('2d');let W,H;const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};fit();
+  let items=[],score=0,t0=performance.now(),last=t0,raf,spawn=0,run=true;
+  cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    for(const it of items)if(!it.hit&&Math.hypot(it.x-x,it.y-y)<it.r+12){it.hit=true;if(it.bomb){score=Math.max(0,score-10);haptic('heavy')}else{score+=it.big?5:1;haptic('light')}break}});
+  function frame(now){if(!run)return;const dt=(now-last)/1000;last=now;const left=30-(now-t0)/1000;
+    if(left<=0){run=false;finish('catch',score*25);return}
+    spawn-=dt;if(spawn<=0){spawn=.35+Math.random()*.3;const bomb=Math.random()<.15,big=!bomb&&Math.random()<.1;items.push({x:20+Math.random()*(W-40),y:-20,r:big?24:18,v:120+Math.random()*120+(30-left)*6,bomb,big})}
+    cx.clearRect(0,0,W,H);
+    for(const it of items){it.y+=it.v*dt;if(it.hit)continue;cx.beginPath();cx.arc(it.x,it.y,it.r,0,7);cx.fillStyle=it.bomb?'#1b141c':'#ffc43d';cx.fill();cx.lineWidth=3;cx.strokeStyle=it.bomb?'#ff5a4e':'#a85500';cx.stroke();
+      cx.fillStyle=it.bomb?'#ff5a4e':'#8a4500';cx.font='900 '+(it.r)+'px Rubik';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(it.bomb?'!':'R',it.x,it.y+1)}
+    items=items.filter(it=>!it.hit&&it.y<H+30);$('ci').textContent='Счёт: '+score+' · '+Math.ceil(left)+' с';raf=requestAnimationFrame(frame)}
+  raf=requestAnimationFrame(frame);gameStop=()=>{run=false;cancelAnimationFrame(raf)};
+}
+function gMemory(){
+  const sym=['★','●','▲','■','◆','♥','♣','♠'],deck=sym.concat(sym).sort(()=>Math.random()-.5);let open=[],moves=0,found=0,lock=false;
+  $('stage').innerHTML='<div class="ginfo" id="mi">Ходов: 0</div><div class="mem" id="mg">'+deck.map((s,i)=>`<button data-i="${i}"></button>`).join('')+'</div>';
+  $('mg').onclick=e=>{const b=e.target.closest('button');if(!b||lock||b.classList.contains('open')||b.classList.contains('ok'))return;
+    b.textContent=deck[b.dataset.i];b.classList.add('open');open.push(b);
+    if(open.length===2){moves++;$('mi').textContent='Ходов: '+moves;const[a,c]=open;open=[];
+      if(deck[a.dataset.i]===deck[c.dataset.i]){a.className=c.className='ok';found++;haptic('medium');if(found===8)setTimeout(()=>finish('memory',3000-(moves-8)*150),500)}
+      else{lock=true;setTimeout(()=>{a.className=c.className='';a.textContent=c.textContent='';lock=false},700)}}};
+}
+function gReact(){
+  let round=0,times=[],state='wait',tm,t0;
+  $('stage').innerHTML='<div class="ginfo" id="ri">Раунд 1 из 5</div><button class="react" id="rb"></button>';const rb=$('rb');
+  const next=()=>{if(round>=5){const ok=times.filter(x=>x>0),avg=ok.length?ok.reduce((a,b)=>a+b)/ok.length:1500;finish('react',(3200-avg*4)*(ok.length/5));return}
+    state='wait';rb.style.background='#6b2b42';rb.textContent='Ждите зелёный…';$('ri').textContent='Раунд '+(round+1)+' из 5';
+    tm=setTimeout(()=>{state='go';t0=performance.now();rb.style.background='#4caf50';rb.textContent='ЖМИ!'},1000+Math.random()*2500)};
+  rb.onpointerdown=()=>{if(state==='wait'){clearTimeout(tm);times.push(0);round++;rb.style.background='#ff5a4e';rb.textContent='Рано! Раунд не засчитан';state='pause';setTimeout(next,1000)}
+    else if(state==='go'){const ms=performance.now()-t0;times.push(ms);round++;state='pause';rb.style.background='#3d1424';rb.textContent=Math.round(ms)+' мс';haptic('medium');setTimeout(next,900)}};
+  next();gameStop=()=>clearTimeout(tm);
+}
+
+// ---------- запуск ----------
+async function boot(){
+  if(ONLINE){try{const d=await api('state');apply(d);if(d.notice)setTimeout(()=>toast(d.notice),400)}catch(e){toast('Нет связи с сервером, прогресс сохранится позже')}}
+  else{try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){S=Object.assign(G.fresh(),r.S);tasksDone=r.tasks||r.tasksDone||{}}}catch(e){}
+    const away=Math.min((Date.now()-S.saved)/1000,G.OFFLINE_HOURS*3600),inc=G.pph(S)*away/3600;S.energy=Math.min(G.maxEn(S),S.energy+away*G.regen(S));
+    if(inc>=1){earn(inc);setTimeout(()=>toast('Пока вас не было: +'+fmt(inc)),400)}}
+  if(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user)$('ava').textContent=(TG.initDataUnsafe.user.first_name||'R')[0];
+  render();
+  let last=Date.now(),tick=0;
+  setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;S.energy=Math.min(G.maxEn(S),S.energy+dt*G.regen(S));
+    const inc=G.pph(S)*dt/3600;if(inc>0)earn(inc);renderTop();if(++tick%20===0){save();if(view!=='tap'&&!$('ov').classList.contains('on'))render()}},500);
+  addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
+}
+boot();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+// Общие правила игры: используются и в браузере, и на сервере.
+// Чтобы переименовать игру, поменяйте NAME и TICKER.
+(function (root) {
+  const GAME = {
+    NAME: 'Raccoin',
+    TICKER: 'RACC',
+    LEVELS: [
+      ['Новичок', 0], ['Стажёр', 5e3], ['Менеджер', 25e3], ['Директор', 1e5], ['Бизнесмен', 5e5],
+      ['Магнат', 2e6], ['Олигарх', 1e7], ['Миллиардер', 5e7], ['Легенда', 2.5e8], ['Енот-император', 1e9]
+    ],
+    CATS: ['Бизнес', 'Рынки', 'Команда', 'Особые'],
+    // id, категория, название, цена, доход в час, нужен уровень
+    CARDS: [
+      ['lemon', 'Бизнес', 'Лимонадный ларёк', 100, 10, 0], ['shawa', 'Бизнес', 'Шаурмичная', 500, 45, 0],
+      ['coffee', 'Бизнес', 'Сеть кофеен', 2500, 180, 1], ['mall', 'Бизнес', 'Торговый центр', 15000, 900, 3],
+      ['bank', 'Бизнес', 'Собственный банк', 120000, 6000, 5],
+      ['gold', 'Рынки', 'Золото', 300, 25, 0], ['oil', 'Рынки', 'Нефть', 2000, 140, 1],
+      ['fx', 'Рынки', 'Валютный рынок', 8000, 500, 2], ['ipo', 'Рынки', 'IPO компании', 60000, 3200, 4],
+      ['space', 'Рынки', 'Космические акции', 400000, 18000, 6],
+      ['intern', 'Команда', 'Стажёр-енот', 150, 12, 0], ['dev', 'Команда', 'Программисты', 3000, 200, 1],
+      ['mkt', 'Команда', 'Маркетологи', 12000, 700, 2], ['ceo', 'Команда', 'Топ-менеджер', 90000, 4500, 4],
+      ['yt', 'Особые', 'Блог про енотов', 5000, 320, 2], ['ai', 'Особые', 'Свой ИИ-стартап', 250000, 12000, 5],
+      ['moon', 'Особые', 'База на Луне', 2000000, 80000, 7]
+    ],
+    DAILY: [500, 1000, 2500, 5000, 10000, 25000, 50000, 100000],
+    REF_BONUS: 5000,          // монет пригласившему и приглашённому
+    REF_BONUS_PREMIUM: 15000, // если у друга Telegram Premium
+    REF_TAP: 1,               // +1 к силе тапа за каждого друга
+    REF_TAP_MAX: 100,
+    TASK_BONUS: 10000,        // за подписку на канал
+    GAME_PLAYS: 5,            // попыток в день на каждую мини-игру
+    GAME_MAX: { catch: 3000, memory: 3000, react: 3000 },
+    MAX_TAPS_PER_SEC: 15,
+    OFFLINE_HOURS: 3
+  };
+
+  GAME.cardLvl = (S, id) => (S.cards && S.cards[id]) || 0;
+  GAME.cardCost = (c, lvl) => Math.round(c[3] * Math.pow(1.55, lvl));
+  GAME.cardInc = (c, lvl) => Math.round(c[4] * Math.pow(1.12, lvl));
+  GAME.pph = S => GAME.CARDS.reduce((s, c) => {
+    let t = 0; const l = GAME.cardLvl(S, c[0]);
+    for (let i = 0; i < l; i++) t += GAME.cardInc(c, i);
+    return s + t;
+  }, 0);
+  GAME.tapCost = l => Math.round(500 * Math.pow(1.8, l));
+  GAME.enCost = l => Math.round(1000 * Math.pow(1.9, l));
+  GAME.regenCost = l => Math.round(2000 * Math.pow(2.1, l));
+  GAME.tapPow = (S, friends) => 1 + (S.tapLvl || 0) + Math.min((friends || 0) * GAME.REF_TAP, GAME.REF_TAP_MAX);
+  GAME.maxEn = S => 1000 + (S.enLvl || 0) * 500;
+  GAME.regen = S => 3 + (S.regenLvl || 0);
+  GAME.lvlIdx = total => { let i = 0; GAME.LEVELS.forEach((l, k) => { if (total >= l[1]) i = k; }); return i; };
+  // сколько стоит перейти от уровней prev к уровням next
+  GAME.spent = (prev, next) => {
+    let s = 0;
+    const step = (from, to, f) => { for (let l = from; l < to; l++) s += f(l); };
+    step(prev.tapLvl || 0, next.tapLvl || 0, GAME.tapCost);
+    step(prev.enLvl || 0, next.enLvl || 0, GAME.enCost);
+    step(prev.regenLvl || 0, next.regenLvl || 0, GAME.regenCost);
+    for (const c of GAME.CARDS) step(GAME.cardLvl(prev, c[0]), GAME.cardLvl(next, c[0]), l => GAME.cardCost(c, l));
+    return s;
+  };
+  GAME.fresh = () => ({ coins: 0, total: 0, energy: 1000, tapLvl: 0, enLvl: 0, regenLvl: 0, cards: {},
+    refills: 3, refDay: '', streak: 0, lastClaim: '', lastClaimAt: 0, games: { day: '', plays: {} }, saved: Date.now() });
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = GAME;
+  else root.GAME = GAME;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
