@@ -253,7 +253,7 @@ nav button.on{background:var(--card);color:var(--gold)}
 <div class="toast" id="toast"></div>
 <div class="ov" id="ov"><div class="ovh"><b id="ovT"></b><button id="ovX">Закрыть</button></div><div id="stage"></div></div>
 
-<script src="game-data.js?v=3"></script>
+<script src="game-data.js?v=4"></script>
 <script>
 {
 const G=window.GAME, TG=window.Telegram&&Telegram.WebApp, INIT=TG&&TG.initData||'';
@@ -269,6 +269,10 @@ let S=G.fresh(), friends=0, friendList=[], tasksDone={}, me=null, cfg={bot:'',ch
 if(TG){try{TG.ready();TG.expand();TG.setHeaderColor('#2a0c17');TG.setBackgroundColor('#2a0c17')}catch(e){}}
 
 
+// Облако Telegram: прогресс хранится на серверах Telegram у каждого игрока (работает и без нашего сервера)
+const CLOUD=!!(TG&&TG.CloudStorage&&TG.isVersionAtLeast&&TG.isVersionAtLeast('6.9'));
+const cloudGet=()=>new Promise(res=>{if(!CLOUD)return res(null);try{TG.CloudStorage.getItem('raccoin_v1',(e,v)=>{try{res(!e&&v?JSON.parse(v):null)}catch(x){res(null)}})}catch(e){res(null)}});
+let cloudBusy=false;const cloudSet=d=>{if(!CLOUD||cloudBusy)return;cloudBusy=true;try{TG.CloudStorage.setItem('raccoin_v1',JSON.stringify(d),()=>{cloudBusy=false})}catch(e){cloudBusy=false}};
 async function api(path,body){
   const r=await fetch(API+'/'+path,{method:body?'POST':'GET',headers:{'X-Init-Data':INIT,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   if(!r.ok)throw new Error(await r.text());return r.json();
@@ -277,7 +281,7 @@ function apply(d){if(d.state)S=Object.assign(G.fresh(),d.state);if(d.friends!=nu
 let saving=false;
 async function save(){
   S.saved=Date.now();
-  if(!ONLINE){try{localStorage.setItem(KEY,JSON.stringify({S,tasksDone}))}catch(e){}return}
+  if(!ONLINE){const d={S,tasksDone};try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}cloudSet(d);return}
   if(saving)return;saving=true;const sent=claims;claims=[];
   try{const d=await api('state',{state:S,claims:sent});if(d.corrected)apply(d);if(d.friends!=null)friends=d.friends}
   catch(e){claims=sent.concat(claims)}finally{saving=false}
@@ -370,7 +374,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.play&&!t.disabled)startGame(t.dataset.play);
   if(t.dataset.reward&&!t.disabled){const r=G.REWARDS.find(x=>x[0]===t.dataset.reward);if(!S.rw)S.rw={};
     if(!S.rw[r[0]]){S.rw[r[0]]=1;toast('Награда получена: '+r[1]+'!');haptic('heavy');save();renderRewards()}
-    const u=`https://t.me/${cfg.bot||'raccoin_game_bot'}?start=ai_${r[0]}`;
+    save();const u=`https://t.me/${cfg.bot||'raccoin_game_bot'}?start=ai_${r[0]}`;
     if(TG&&TG.openTelegramLink)TG.openTelegramLink(u);else window.open(u,'_blank')}
   if(t.id==='taskGo'){
     if(!taskOpened){taskOpened=true;const u=cfg.channelUrl||'https://t.me/raccoin_news';if(TG&&TG.openTelegramLink&&u.startsWith('https://t.me/'))TG.openTelegramLink(u);else window.open(u,'_blank');renderTasks();return}
@@ -387,11 +391,11 @@ $('claim').onclick=()=>{const since=Date.now()-(S.lastClaimAt||0);if(since<DAY_M
   const v=G.DAILY[Math.min(S.streak,G.DAILY.length)-1];earn(v);S.lastClaim=dkey();S.lastClaimAt=Date.now();claims.push({t:'daily',amt:v});
   toast('Награда дня '+S.streak+': +'+fmt(v));haptic('heavy');save();render()};
 
-const coin=$('coin');
+const coin=$('coin');let tapsSince=0;
 coin.addEventListener('pointerdown',e=>{
   e.preventDefault();const p=tapPow();
   if(S.energy<p){toast('Нет энергии: подождите или возьмите буст');return}
-  S.energy-=p;earn(p);haptic('light');
+  S.energy-=p;earn(p);haptic('light');if(!ONLINE&&++tapsSince%25===0)save();
   const f=document.createElement('div');f.className='fly';f.textContent='+'+p;const r=coin.getBoundingClientRect();
   f.style.left=(e.clientX||r.left+r.width/2)+'px';f.style.top=(e.clientY||r.top+r.height/2)+'px';
   document.body.appendChild(f);setTimeout(()=>f.remove(),900);
@@ -449,7 +453,9 @@ function gReact(){
 // ---------- запуск ----------
 async function boot(){
   if(ONLINE){try{const d=await api('state');apply(d);if(d.notice)setTimeout(()=>toast(d.notice),400)}catch(e){ONLINE=false}}
-  if(!ONLINE){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){S=Object.assign(G.fresh(),r.S);tasksDone=r.tasks||r.tasksDone||{}}}catch(e){}
+  if(!ONLINE){let r=null;try{r=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+    const c=await cloudGet();if(c&&c.S&&(!r||!r.S||(c.S.saved||0)>(r.S.saved||0)))r=c;
+    if(r&&r.S){S=Object.assign(G.fresh(),r.S);tasksDone=r.tasks||r.tasksDone||{}}
     const away=Math.min((Date.now()-S.saved)/1000,G.OFFLINE_HOURS*3600),inc=G.pph(S)*away/3600;S.energy=Math.min(G.maxEn(S),S.energy+away*G.regen(S));
     if(inc>=1){earn(inc);setTimeout(()=>toast('Пока вас не было: +'+fmt(inc)),400)}}
   if(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user)$('ava').textContent=(TG.initDataUnsafe.user.first_name||'R')[0];
