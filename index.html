@@ -169,6 +169,9 @@ h3{font-size:17px;margin:18px 0 8px}
 .ref .btns button{border-radius:14px;padding:12px;min-height:48px;font-weight:700}
 .ref .btns .p{background:var(--gold);color:#3a1a00}.ref .btns .c{background:var(--card)}
 .empty{color:var(--mut);text-align:center;padding:24px 8px;font-size:15px}
+.frsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.frsum div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.frsum small{display:block;color:var(--mut);font-size:13px}.frsum b{font-size:18px;color:var(--gold)}
 </style>
 <section id="v-friends" class="view">
   <h2>Друзья</h2>
@@ -179,7 +182,8 @@ h3{font-size:17px;margin:18px 0 8px}
     <div class="r">И навсегда <b>+1 к силе тапа</b> за каждого друга</div>
     <div class="btns"><button class="p" id="invite">Пригласить друга</button><button class="c" id="copyLink">Копировать</button></div>
   </div>
-  <h3>Ваши друзья (<span id="frCount">0</span>)</h3>
+  <div class="frsum"><div><small>Приглашено друзей</small><b class="num" id="frCount">0</b></div><div><small>Друзья добыли</small><b class="num" id="frEarned">0</b></div><div><small>Ваш бонус к клику</small><b class="num" id="frTap">+0</b></div></div>
+  <h3>Ваши друзья</h3>
   <div class="list" id="friendList"><div class="empty">Пока никого. Отправьте другу ссылку.</div></div>
 </section>
 
@@ -315,7 +319,9 @@ function renderTasks(){
 let taskOpened=false;
 function renderFriends(){
   $('refB1').textContent=fmt(G.REF_BONUS);$('refB2').textContent=fmt(G.REF_BONUS_PREMIUM);$('frCount').textContent=friends;
-  if(friendList.length)$('friendList').innerHTML=friendList.map(f=>`<div class="item"><span class="ic" style="background:#ff8a5c">${esc((f.name||'?')[0])}</span><span class="t"><b>${esc(f.name||'Игрок')}</b><small>${f.premium?'Premium · ':''}+${fmt(f.premium?G.REF_BONUS_PREMIUM:G.REF_BONUS)}</small></span></div>`).join('');
+  $('frTap').textContent='+'+Math.min(friends*G.REF_TAP,G.REF_TAP_MAX);
+  $('frEarned').textContent=fmt(friendList.reduce((a,f)=>a+(+f.earned||0),0));
+  if(friendList.length)$('friendList').innerHTML=friendList.map(f=>`<div class="item"><span class="ic" style="background:#ff8a5c">${esc((f.name||'?')[0])}</span><span class="t"><b>${esc(f.name||'Игрок')}</b><small>${f.premium?'Premium · ':''}добыл <span class="num">${fmt(+f.earned||0)}</span> · ${esc(G.LEVELS[G.lvlIdx(+f.earned||0)][0])}</small></span><span class="done num">+${fmt(f.premium?G.REF_BONUS_PREMIUM:G.REF_BONUS)}</span></div>`).join('');
 }
 let view='tap';
 function render(){renderTop();({up:renderUp,games:renderGames,tasks:renderTasks,friends:renderFriends})[view]?.()}
@@ -323,7 +329,8 @@ async function go(v){view=v;document.querySelectorAll('.view').forEach(e=>e.clas
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));scrollTo(0,0);render();
   if(v==='friends'&&ONLINE){try{await save();const d=await api('friends');friendList=d.list;friends=d.count;renderFriends()}catch(e){}}}
 
-const refLink=()=>me&&cfg.bot?`https://t.me/${cfg.bot}?start=ref_${me.id}`:'';
+const myId=()=>(me&&me.id)||(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id)||0;
+const refLink=()=>myId()?`https://t.me/${cfg.bot||'raccoin_game_bot'}?start=ref_${myId()}`:'';
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.go)go(t.dataset.go);
@@ -343,7 +350,7 @@ document.addEventListener('click',async e=>{
     try{await save();const d=await api('task',{task:'channel'});if(d.ok){apply(d);toast('Подписка подтверждена: +'+fmt(G.TASK_BONUS))}else toast('Подписка не найдена. Подпишитесь и проверьте снова');render()}catch(err){toast('Не удалось проверить, попробуйте позже')}
   }
   if(t.id==='invite'){const l=refLink();if(!l){toast('Ссылка появится, когда игра откроется в Telegram');return}
-    const txt=`Играй в ${G.NAME}: тапай монету, прокачивайся и получай бонус ${fmt(G.REF_BONUS)} монет!`;
+    const txt=`Залетай в ${G.NAME}! Тапай монету, качай бизнес и забирай ${fmt(G.REF_BONUS)} монет бонусом по моей ссылке`;
     TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent(txt))}
   if(t.id==='copyLink'){const l=refLink();if(!l){toast('Ссылка появится, когда игра откроется в Telegram');return}
     try{await navigator.clipboard.writeText(l);toast('Ссылка скопирована')}catch(err){toast(l)}}
