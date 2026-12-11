@@ -253,7 +253,7 @@ nav button.on{background:var(--card);color:var(--gold)}
 <div class="toast" id="toast"></div>
 <div class="ov" id="ov"><div class="ovh"><b id="ovT"></b><button id="ovX">Закрыть</button></div><div id="stage"></div></div>
 
-<script src="game-data.js?v=4"></script>
+<script src="game-data.js?v=5"></script>
 <script>
 {
 const G=window.GAME, TG=window.Telegram&&Telegram.WebApp, INIT=TG&&TG.initData||'';
@@ -374,7 +374,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.play&&!t.disabled)startGame(t.dataset.play);
   if(t.dataset.reward&&!t.disabled){const r=G.REWARDS.find(x=>x[0]===t.dataset.reward);if(!S.rw)S.rw={};
     if(!S.rw[r[0]]){S.rw[r[0]]=1;toast('Награда получена: '+r[1]+'!');haptic('heavy');save();renderRewards()}
-    save();const u=`https://t.me/${cfg.bot||'raccoin_game_bot'}?start=ai_${r[0]}`;
+    save();const AIB={translator:'raccoin_translator_bot',helper:'raccoin_helper_bot',agent:'raccoin_agent_bot'};const u=`https://t.me/${(cfg.aiBots&&cfg.aiBots[r[0]])||AIB[r[0]]}?start=go`;
     if(TG&&TG.openTelegramLink)TG.openTelegramLink(u);else window.open(u,'_blank')}
   if(t.id==='taskGo'){
     if(!taskOpened){taskOpened=true;const u=cfg.channelUrl||'https://t.me/raccoin_news';if(TG&&TG.openTelegramLink&&u.startsWith('https://t.me/'))TG.openTelegramLink(u);else window.open(u,'_blank');renderTasks();return}
