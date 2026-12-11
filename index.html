@@ -312,7 +312,7 @@ function renderTasks(){
   $('days').innerHTML=G.DAILY.map((v,i)=>{const n=i+1,done=n<=S.streak,now=!claimed&&n===Math.min(next,G.DAILY.length);
     return `<div class="day ${done?'done':''} ${now?'now':''}"><small>День ${n}</small><b class="num">${fmt(v)}</b></div>`}).join('');
   $('claim').disabled=claimed;$('claim').textContent=claimed?'Приходите завтра':'Забрать '+fmt(G.DAILY[Math.min(next,G.DAILY.length)-1]);
-  const ch=cfg.channel||'@raccoin_channel';
+  const ch=cfg.channel||'@raccoin_news';
   if(ONLINE&&!cfg.channel){$('taskList').innerHTML='<div class="empty">Новые задания скоро появятся.</div>';return}
   $('taskList').innerHTML=`<div class="item"><span class="ic" style="background:#5fd3ff">T</span><span class="t"><b>Подписаться на канал ${esc(ch)}</b><small>+${fmt(G.TASK_BONUS)} монет</small></span>${tasksDone.channel?'<span class="done">Готово</span>':`<button class="go" id="taskGo">${taskOpened?'Проверить':'Открыть'}</button>`}</div>`;
 }
@@ -345,7 +345,7 @@ document.addEventListener('click',async e=>{
     haptic('medium');save();render()}
   if(t.dataset.play&&!t.disabled)startGame(t.dataset.play);
   if(t.id==='taskGo'){
-    if(!taskOpened){taskOpened=true;const u=cfg.channelUrl||'https://t.me/telegram';if(TG&&TG.openTelegramLink&&u.startsWith('https://t.me/'))TG.openTelegramLink(u);else window.open(u,'_blank');renderTasks();return}
+    if(!taskOpened){taskOpened=true;const u=cfg.channelUrl||'https://t.me/raccoin_news';if(TG&&TG.openTelegramLink&&u.startsWith('https://t.me/'))TG.openTelegramLink(u);else window.open(u,'_blank');renderTasks();return}
     if(!ONLINE){tasksDone.channel=true;earn(G.TASK_BONUS);toast('Демо: +'+fmt(G.TASK_BONUS));save();render();return}
     try{await save();const d=await api('task',{task:'channel'});if(d.ok){apply(d);toast('Подписка подтверждена: +'+fmt(G.TASK_BONUS))}else toast('Подписка не найдена. Подпишитесь и проверьте снова');render()}catch(err){toast('Не удалось проверить, попробуйте позже')}
   }
