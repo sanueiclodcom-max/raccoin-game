@@ -152,9 +152,23 @@ h3{font-size:17px;margin:18px 0 8px}
 .big{width:100%;margin-top:14px;background:var(--gold);color:#3a1a00;font-weight:900;border-radius:16px;padding:16px;font-size:17px;min-height:52px}
 .big:disabled{background:var(--card);color:var(--mut)}
 </style>
+<style>
+.rw{display:flex;flex-direction:column;gap:10px}
+.rwi{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}
+.rwi.open{border-color:var(--gold);background:linear-gradient(135deg,#5a1a32,#3d1424)}
+.rwi .ic{grid-row:span 2;width:48px;height:48px;font-size:22px}
+.rwi b{font-size:16px}.rwi small{color:var(--mut);font-size:13px;display:block}
+.rwi .bar{grid-column:1/-1;height:10px;margin-top:8px}
+.rwi .row{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:14px}
+.rwi .go{background:var(--gold);color:#3a1a00;font-weight:700;border-radius:12px;padding:10px 14px;min-height:44px}
+.rwi .go:disabled{background:var(--card);color:var(--mut)}
+</style>
 <section id="v-tasks" class="view">
-  <h2>Задания</h2>
-  <p class="sub">Ежедневная награда растёт, если заходить каждый день подряд.</p>
+  <h2>Награды</h2>
+  <p class="sub">Зарабатывай монеты — и открывай личных ИИ-ботов. Каждый бот работает только для тебя, в личном чате.</p>
+  <div class="rw" id="rewards"></div>
+  <h3>Ежедневный бонус</h3>
+  <p class="sub">Награда растёт, если заходить каждый день подряд.</p>
   <div class="days" id="days"></div>
   <button class="big" id="claim">Забрать</button>
   <h3>Подписки</h3>
@@ -232,7 +246,7 @@ nav button.on{background:var(--card);color:var(--gold)}
   <button data-go="tap" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg><span>Тап</span></button>
   <button data-go="up"><svg viewBox="0 0 24 24"><path d="M12 3 4 12h5v9h6v-9h5z" fill="currentColor"/></svg><span>Прокачка</span></button>
   <button data-go="games"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5" fill="currentColor"/><path d="M7 10v5M4.5 12.5h5" stroke="#1c0710" stroke-width="2"/><circle cx="16" cy="11" r="1.4" fill="#1c0710"/><circle cx="18" cy="14" r="1.4" fill="#1c0710"/></svg><span>Игры</span></button>
-  <button data-go="tasks"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="currentColor"/><path d="m8 12 3 3 5-6" stroke="#1c0710" stroke-width="2.2" fill="none"/></svg><span>Задания</span></button>
+  <button data-go="tasks"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="currentColor"/><path d="m8 12 3 3 5-6" stroke="#1c0710" stroke-width="2.2" fill="none"/></svg><span>Награды</span></button>
   <button data-go="friends"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4" fill="currentColor"/><circle cx="17" cy="9" r="3" fill="currentColor"/><path d="M1 21c0-5 4-7 8-7s8 2 8 7zM15 14c4 0 8 2 8 7h-5" fill="currentColor"/></svg><span>Друзья</span></button>
   <button data-go="wd"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="3" fill="currentColor"/><rect x="14" y="11" width="8" height="5" rx="2" fill="#1c0710"/></svg><span>Вывод</span></button>
 </div></nav>
@@ -270,7 +284,7 @@ async function save(){
 }
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2300)}
 function haptic(k){try{TG&&TG.HapticFeedback&&TG.HapticFeedback.impactOccurred(k||'light')}catch(e){}}
-function earn(n){const b=G.lvlIdx(S.total);S.coins+=n;S.total+=n;const a=G.lvlIdx(S.total);if(a>b){toast('Новый уровень: '+G.LEVELS[a][0]+'!');haptic('heavy')}}
+function earn(n){const b=G.lvlIdx(S.total),pt=S.total;S.coins+=n;S.total+=n;for(const r of G.REWARDS)if(pt<r[3]&&S.total>=r[3]){toast('Открыта награда: '+r[1]+'! Загляни в «Награды»');haptic('heavy')}const a=G.lvlIdx(S.total);if(a>b){toast('Новый уровень: '+G.LEVELS[a][0]+'!');haptic('heavy')}}
 const tapPow=()=>G.tapPow(S,friends);
 
 function renderTop(){
@@ -306,7 +320,15 @@ const playsLeft=g=>{if(S.games.day!==uday())S.games={day:uday(),plays:{}};return
 function renderGames(){
   $('gameList').innerHTML=GAMES.map(g=>{const l=playsLeft(g[0]);return `<div class="item"><span class="ic" style="background:${g[3]}">${g[4]}</span><span class="t"><b>${g[1]}</b><small>${g[2]} · до ${fmt(G.GAME_MAX[g[0]])} монет</small></span><button class="go" data-play="${g[0]}" ${l<1?'disabled':''}>${l<1?'Завтра':'Играть · '+l}</button></div>`}).join('');
 }
+const RW_COL=['#5fd3ff','#b7f06a','#ffc43d'],RW_IC=['A','?','★'];
+function renderRewards(){
+  $('rewards').innerHTML=G.REWARDS.map((r,i)=>{const open=S.total>=r[3],pct=Math.min(100,S.total/r[3]*100);
+    return `<div class="rwi ${open?'open':''}"><span class="ic" style="background:${RW_COL[i]}">${RW_IC[i]}</span><b>${esc(r[1])}</b><small>${esc(r[2])}</small>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="row"><span class="num">${open?'Открыто · '+r[4]+' сообщений в день':fmt(S.total)+' / '+fmt(r[3])+' монет'}</span><button class="go" data-reward="${r[0]}" ${open?'':'disabled'}>${open?(S.rw&&S.rw[r[0]]?'Открыть':'Забрать'):'Закрыто'}</button></div></div>`}).join('');
+}
 function renderTasks(){
+  renderRewards();
   if(S.lastClaim!==dkey()&&S.lastClaim!==dkey(-1))S.streak=0;
   const claimed=S.lastClaim===dkey(),next=claimed?S.streak:S.streak+1;
   $('days').innerHTML=G.DAILY.map((v,i)=>{const n=i+1,done=n<=S.streak,now=!claimed&&n===Math.min(next,G.DAILY.length);
@@ -344,6 +366,10 @@ document.addEventListener('click',async e=>{
     if(k==='fill'&&S.refills>0){S.refills--;S.energy=G.maxEn(S);toast('Энергия восполнена')}
     haptic('medium');save();render()}
   if(t.dataset.play&&!t.disabled)startGame(t.dataset.play);
+  if(t.dataset.reward&&!t.disabled){const r=G.REWARDS.find(x=>x[0]===t.dataset.reward);if(!S.rw)S.rw={};
+    if(!S.rw[r[0]]){S.rw[r[0]]=1;toast('Награда получена: '+r[1]+'!');haptic('heavy');save();renderRewards()}
+    const u=`https://t.me/${cfg.bot||'raccoin_game_bot'}?start=ai_${r[0]}`;
+    if(TG&&TG.openTelegramLink)TG.openTelegramLink(u);else window.open(u,'_blank')}
   if(t.id==='taskGo'){
     if(!taskOpened){taskOpened=true;const u=cfg.channelUrl||'https://t.me/raccoin_news';if(TG&&TG.openTelegramLink&&u.startsWith('https://t.me/'))TG.openTelegramLink(u);else window.open(u,'_blank');renderTasks();return}
     if(!ONLINE){tasksDone.channel=true;earn(G.TASK_BONUS);toast('Демо: +'+fmt(G.TASK_BONUS));save();render();return}
