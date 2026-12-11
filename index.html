@@ -168,7 +168,7 @@ h3{font-size:17px;margin:18px 0 8px}
   <p class="sub">Зарабатывай монеты — и открывай личных ИИ-ботов. Каждый бот работает только для тебя, в личном чате.</p>
   <div class="rw" id="rewards"></div>
   <h3>Ежедневный бонус</h3>
-  <p class="sub">Награда растёт, если заходить каждый день подряд.</p>
+  <p class="sub">Подарок можно забрать раз в 24 часа. Заходи каждый день подряд — награда растёт до 10 000 монет. Пропустишь больше суток — серия начнётся заново.</p>
   <div class="days" id="days"></div>
   <button class="big" id="claim">Забрать</button>
   <h3>Подписки</h3>
@@ -253,7 +253,7 @@ nav button.on{background:var(--card);color:var(--gold)}
 <div class="toast" id="toast"></div>
 <div class="ov" id="ov"><div class="ovh"><b id="ovT"></b><button id="ovX">Закрыть</button></div><div id="stage"></div></div>
 
-<script src="game-data.js"></script>
+<script src="game-data.js?v=3"></script>
 <script>
 {
 const G=window.GAME, TG=window.Telegram&&Telegram.WebApp, INIT=TG&&TG.initData||'';
@@ -327,13 +327,15 @@ function renderRewards(){
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="row"><span class="num">${open?'Открыто · '+r[4]+' сообщений в день':fmt(S.total)+' / '+fmt(r[3])+' монет'}</span><button class="go" data-reward="${r[0]}" ${open?'':'disabled'}>${open?(S.rw&&S.rw[r[0]]?'Открыть':'Забрать'):'Закрыто'}</button></div></div>`}).join('');
 }
+const DAY_MS=864e5,left=ms=>{const m=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(m/60);return (h?h+' ч ':'')+(m%60)+' мин'};
 function renderTasks(){
   renderRewards();
-  if(S.lastClaim!==dkey()&&S.lastClaim!==dkey(-1))S.streak=0;
-  const claimed=S.lastClaim===dkey(),next=claimed?S.streak:S.streak+1;
-  $('days').innerHTML=G.DAILY.map((v,i)=>{const n=i+1,done=n<=S.streak,now=!claimed&&n===Math.min(next,G.DAILY.length);
+  const since=Date.now()-(S.lastClaimAt||0),ready=since>=DAY_MS;
+  if(since>2*DAY_MS&&S.lastClaimAt)S.streak=0;
+  const claimed=!ready,next=claimed?S.streak:S.streak+1;
+  $('days').innerHTML=G.DAILY.map((v,i)=>{const n=i+1,done=n<=Math.min(S.streak,G.DAILY.length)&&(claimed||n<next),now=!claimed&&n===Math.min(next,G.DAILY.length);
     return `<div class="day ${done?'done':''} ${now?'now':''}"><small>День ${n}</small><b class="num">${fmt(v)}</b></div>`}).join('');
-  $('claim').disabled=claimed;$('claim').textContent=claimed?'Приходите завтра':'Забрать '+fmt(G.DAILY[Math.min(next,G.DAILY.length)-1]);
+  $('claim').disabled=claimed;$('claim').textContent=claimed?'Следующий подарок через '+left(DAY_MS-since):'Забрать '+fmt(G.DAILY[Math.min(next,G.DAILY.length)-1]);
   const ch=cfg.channel||'@raccoin_news';
   if(ONLINE&&!cfg.channel){$('taskList').innerHTML='<div class="empty">Новые задания скоро появятся.</div>';return}
   $('taskList').innerHTML=`<div class="item"><span class="ic" style="background:#5fd3ff">T</span><span class="t"><b>Подписаться на канал ${esc(ch)}</b><small>+${fmt(G.TASK_BONUS)} монет</small></span>${tasksDone.channel?'<span class="done">Готово</span>':`<button class="go" id="taskGo">${taskOpened?'Проверить':'Открыть'}</button>`}</div>`;
@@ -381,7 +383,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='copyLink'){const l=refLink();if(!l){toast('Ссылка появится, когда игра откроется в Telegram');return}
     try{await navigator.clipboard.writeText(l);toast('Ссылка скопирована')}catch(err){toast(l)}}
 });
-$('claim').onclick=()=>{if(S.lastClaim===dkey())return;if(S.lastClaim!==dkey(-1))S.streak=0;S.streak++;
+$('claim').onclick=()=>{const since=Date.now()-(S.lastClaimAt||0);if(since<DAY_MS){renderTasks();return}if(since>2*DAY_MS)S.streak=0;S.streak++;
   const v=G.DAILY[Math.min(S.streak,G.DAILY.length)-1];earn(v);S.lastClaim=dkey();S.lastClaimAt=Date.now();claims.push({t:'daily',amt:v});
   toast('Награда дня '+S.streak+': +'+fmt(v));haptic('heavy');save();render()};
 
@@ -455,7 +457,7 @@ async function boot(){
   render();
   let last=Date.now(),tick=0;
   setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;S.energy=Math.min(G.maxEn(S),S.energy+dt*G.regen(S));
-    const inc=G.pph(S)*dt/3600;if(inc>0)earn(inc);renderTop();if(++tick%20===0){save();if(view!=='tap'&&!$('ov').classList.contains('on'))render()}},500);
+    const inc=G.pph(S)*dt/3600;if(inc>0)earn(inc);renderTop();if(++tick%20===0){save();if(view!=='tap'&&!$('ov').classList.contains('on'))render()}else if(view==='tasks'&&tick%4===0)renderTasks()},500);
   addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 }
 boot();
