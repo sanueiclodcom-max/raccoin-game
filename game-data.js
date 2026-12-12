@@ -29,7 +29,7 @@
     REF_TAP_MAX: 100,
     TASK_BONUS: 10000,        // за подписку на канал
     GAME_PLAYS: 5,            // попыток в день на каждую мини-игру
-    GAME_MAX: { catch: 3000, memory: 3000, react: 3000 },
+    GAME_MAX: { catch: 3000, memory: 3000, react: 3000, run: 3000 },
     MAX_TAPS_PER_SEC: 15,
     OFFLINE_HOURS: 3,
     // Награды за прогресс: id, название, описание, сколько монет заработать всего, сообщений в день
@@ -37,7 +37,14 @@
       ['translator', 'Бот-переводчик', 'Переводит любой текст на нужный язык прямо в Telegram', 1e4, 20],
       ['helper', 'Бот-помощник', 'Отвечает на вопросы, пишет тексты, подсказывает идеи', 1e7, 50],
       ['agent', 'Личный ИИ-агент', 'Разбирает задачи по шагам, составляет планы и помогает с делами', 5e7, 100]
-    ]
+    ],
+    // Колесо удачи раз в сутки: подпись, монеты (0 — полная энергия), шанс, цвет сектора
+    WHEEL: [['1K', 1000, 30, '#3a2f25'], ['5K', 5000, 22, '#4d3a24'], ['⚡', 0, 18, '#2d3b2a'], ['25K', 25000, 14, '#5a4124'],
+      ['100K', 100000, 8, '#6b4a1f'], ['10K', 10000, 5, '#3a2f25'], ['250K', 250000, 2.5, '#8a5a16'], ['1M', 1000000, 0.5, '#b7741a']],
+    WHEEL_HOURS: 24,
+    CIPHER_REWARD: 1000000,   // шифр дня (азбука Морзе)
+    COMBO_REWARD: 5000000,    // комбо дня: угадать 3 карточки
+    COMBO_TRIES: 3            // попыток угадать комбо в день
   };
 
   GAME.cardLvl = (S, id) => (S.cards && S.cards[id]) || 0;
@@ -66,7 +73,8 @@
     return s;
   };
   GAME.fresh = () => ({ coins: 0, total: 0, energy: 1000, tapLvl: 0, enLvl: 0, regenLvl: 0, cards: {},
-    refills: 3, refDay: '', streak: 0, lastClaim: '', lastClaimAt: 0, games: { day: '', plays: {} }, saved: Date.now() });
+    refills: 3, refDay: '', streak: 0, lastClaim: '', lastClaimAt: 0, games: { day: '', plays: {} }, saved: Date.now(),
+    wheelAt: 0, cipherDay: '', comboDay: '', comboTryDay: '', comboTries: 0, wallet: '' });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = GAME;
   else root.GAME = GAME;
