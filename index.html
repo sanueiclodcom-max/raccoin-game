@@ -86,7 +86,7 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:600}
 .badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--mut);margin-left:4px;vertical-align:middle}
 
 /* меню */
-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line)}
 nav button{border-radius:12px;padding:6px 0;font-size:10px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button i{font-style:normal;font-size:20px}nav button.on{background:linear-gradient(180deg,#4a1626,#2d1019);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold),0 0 12px rgba(255,46,94,.3)}
 
@@ -144,7 +144,7 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 
   <main>
     <!-- ТАП -->
-    <section class="view on" id="v-tap">
+    <section class="view" id="v-tap">
       <div class="tapz"><div class="rac" id="coin"><span>🦝</span></div></div>
       <div class="en"><span>⚡</span><div class="bar"><i id="enBar" style="width:100%"></i></div><b class="num" id="enTxt">0 / 0</b></div>
       <div class="stats">
@@ -173,21 +173,10 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
       <h3>🎁 Награды: личные ИИ-боты</h3><div id="rewards"></div>
     </section>
 
-    <!-- ИГРЫ -->
-    <section class="view" id="v-games">
-      <h2>Мини-игры</h2><p class="sub">Играй и получай бонусные монеты</p>
+    <!-- ИГРЫ (главный экран — казино-лобби) -->
+    <section class="view on" id="v-games">
+      <h2>🎰 Игры Raccoin</h2><p class="sub">Крути рулетку и играй — на игровые монеты</p>
       <div id="gameList"></div>
-    </section>
-
-    <!-- ДРУЗЬЯ -->
-    <section class="view" id="v-friends">
-      <h2>Пригласи друзей</h2><p class="sub">Вы оба получите бонус, а твой тап станет сильнее</p>
-      <div class="item"><div class="ic">🎁</div><div class="info"><b>Пригласи друга</b><small>+<span class="num" id="refB1">5 000</span> <span class="coin sm">R</span> тебе и другу</small></div></div>
-      <div class="item"><div class="ic">⭐</div><div class="info"><b>Друг с Telegram Premium</b><small>+<span class="num" id="refB2">15 000</span> <span class="coin sm">R</span> тебе</small></div></div>
-      <div class="hero"><p>Буст от друзей</p><div class="big">🚀 <span id="frTap">+0</span> к каждому тапу</div><p style="margin-top:6px">+1 к силе тапа навсегда за каждого друга</p>
-        <div class="row2"><button class="btn" id="invite">📤 Пригласить</button><button class="btn ghost" id="copyLink" style="flex:0 0 auto">📋</button></div></div>
-      <h3>Твои друзья (<span id="frCount">0</span>) · принесли <span class="num" id="frEarned">0</span></h3>
-      <div id="friendList"><div class="empty">Пока никого. Отправь ссылку — бонус придёт сразу.</div></div>
     </section>
 
     <!-- ВЫВОД -->
@@ -206,11 +195,10 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
   </main>
 
   <nav>
-    <button class="on" data-go="tap"><i>🦝</i>Тап</button>
+    <button class="on" data-go="games"><i>🎰</i>Игры</button>
+    <button data-go="tap"><i>🦝</i>Тап</button>
     <button data-go="up"><i>⚡</i>Прокачка</button>
     <button data-go="tasks"><i>✅</i>Задания</button>
-    <button data-go="games"><i>🎮</i>Игры</button>
-    <button data-go="friends"><i>👥</i>Друзья</button>
     <button data-go="wd"><i>👛</i>Вывод</button>
   </nav>
 </div>
@@ -312,12 +300,13 @@ const playsLeft=g=>{if(S.games.day!==uday())S.games={day:uday(),plays:{}};return
 function renderGames(){
   const wl=S.wheelAt+G.WHEEL_HOURS*36e5-Date.now(),cd=S.cipherDay===uday();
   $('gameList').innerHTML=
-    `<div class="item"><div class="ic">🔐</div><div class="info"><b>Шифр дня</b><small>Набери слово дня азбукой Морзе. Подсказка — в канале. ${R} ${fmt(G.CIPHER_REWARD)}</small></div>
-      <button class="btn ${cd?'done':''}" id="cipherGo" ${cd?'disabled':''}>${cd?'✓':'Разгадать'}</button></div>
-    <div class="item"><div class="ic">🎡</div><div class="info"><b>Колесо удачи</b><small>Раз в сутки: до ${fmt(G.WHEEL[G.WHEEL.length-1][1])} монет или полная энергия</small></div>
-      <button class="btn" id="wheelGo" ${wl>0?'disabled':''}>${wl>0?'⏳ '+hms(wl):'Крутить'}</button></div>`+
+    `<div class="item"><div class="ic">🎡</div><div class="info"><b>Рулетка</b><small>Крути раз в сутки: до ${fmt(G.WHEEL[G.WHEEL.length-1][1])} ${R} или полная энергия</small></div>
+      <button class="btn" id="wheelGo" ${wl>0?'disabled':''}>${wl>0?'⏳ '+hms(wl):'Крутить'}</button></div>
+    <div class="item" style="opacity:.55"><div class="ic">🎰</div><div class="info"><b>Слоты</b><small>Три барабана на монеты</small></div><span class="badge">скоро</span></div>`+
     GAMES.map(g=>{const l=playsLeft(g[0]);return `<div class="item"><div class="ic">${g[1]}</div><div class="info"><b>${g[2]}</b><small>${g[3]} · до ${fmt(G.GAME_MAX[g[0]])} ${R}</small></div>
-      <button class="btn" data-play="${g[0]}" ${l<1?'disabled':''}>${l<1?'Завтра':'▶ '+l}</button></div>`}).join('');
+      <button class="btn" data-play="${g[0]}" ${l<1?'disabled':''}>${l<1?'Завтра':'▶ '+l}</button></div>`}).join('')+
+    `<div class="item"><div class="ic">🔐</div><div class="info"><b>Шифр дня</b><small>Слово дня азбукой Морзе. Подсказка — в канале. ${R} ${fmt(G.CIPHER_REWARD)}</small></div>
+      <button class="btn ${cd?'done':''}" id="cipherGo" ${cd?'disabled':''}>${cd?'✓':'Разгадать'}</button></div>`;
 }
 function renderRewards(){
   $('rewards').innerHTML=G.REWARDS.map((r,i)=>{const open=S.total>=r[3],pct=Math.min(100,S.total/r[3]*100);
@@ -348,7 +337,7 @@ function renderFriends(){
   if(friendList.length)$('friendList').innerHTML=friendList.map(f=>`<div class="item"><div class="ic">${f.premium?'⭐':'🦝'}</div><div class="info"><b>${esc(f.name||'Игрок')}</b><small>${R} ${fmt(+f.earned||0)} · ${esc(G.LEVELS[G.lvlIdx(+f.earned||0)][0])}</small></div><span class="num" style="color:var(--ok);font-size:13px">+${fmt(f.premium?G.REF_BONUS_PREMIUM:G.REF_BONUS)}</span></div>`).join('');
 }
 function renderWallet(){$('walletOk').style.display=S.wallet?'':'none'}
-let view='tap';
+let view='games';
 function render(){renderTop();({up:renderUp,games:renderGames,tasks:renderTasks,friends:renderFriends,wd:renderWallet})[view]?.()}
 async function go(v){view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));document.querySelector('main').scrollTop=0;render();haptic('light');
