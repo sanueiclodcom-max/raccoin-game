@@ -50,6 +50,19 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:600}
 .en{display:flex;align-items:center;gap:10px;margin-top:8px}.en .bar{flex:1;height:10px}.en .bar>i{background:linear-gradient(90deg,#ffd36b,#fff1b8)}
 .en b{font-size:14px;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+/* казино-лобби */
+.feat{border-radius:18px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;background:linear-gradient(135deg,#7b1fa2,#e01437);box-shadow:0 6px 22px rgba(224,20,55,.45)}
+.feat .fe{position:absolute;right:-6px;bottom:-16px;font-size:94px;opacity:.28;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.feat b{display:block;font-size:22px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.feat small{color:rgba(255,255,255,.88);font-size:12px;display:block;margin:2px 0 12px;max-width:72%}
+.globby{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gtile{border-radius:16px;padding:12px;min-height:128px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.gtile .ge{position:absolute;right:-6px;top:-8px;font-size:62px;opacity:.3;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.gtile b{font-size:15px;text-shadow:0 2px 4px rgba(0,0,0,.45);position:relative;z-index:1}
+.gtile small{font-size:10px;color:rgba(255,255,255,.9);position:relative;z-index:1;margin:2px 0 8px}
+.gtile .btn{position:relative;z-index:1;padding:8px;font-size:12px;width:100%}
+.gtile.soon{opacity:.72}
+.gbadge{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.4);color:#fff;font-size:10px;padding:2px 8px;border-radius:99px;z-index:1}
 
 /* списки */
 .item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r);padding:12px;margin-bottom:8px}
@@ -299,14 +312,18 @@ const GAMES=[['catch','🪙','Ловец монет','30 секунд: лови 
 const playsLeft=g=>{if(S.games.day!==uday())S.games={day:uday(),plays:{}};return G.GAME_PLAYS-(S.games.plays[g]||0)};
 function renderGames(){
   const wl=S.wheelAt+G.WHEEL_HOURS*36e5-Date.now(),cd=S.cipherDay===uday();
+  const grad={slots:'linear-gradient(135deg,#ff6a00,#ee0979)',catch:'linear-gradient(135deg,#f7971e,#ffb300)',run:'linear-gradient(135deg,#0f9b8e,#38ef7d)',memory:'linear-gradient(135deg,#4e54c8,#8f94fb)',react:'linear-gradient(135deg,#ff512f,#dd2476)',cipher:'linear-gradient(135deg,#243b55,#2c5364)'};
+  const tiles=GAMES.map(g=>[g[0],g[1],g[2],'до '+fmt(G.GAME_MAX[g[0]])+' '+R]);
   $('gameList').innerHTML=
-    `<div class="item"><div class="ic">🎡</div><div class="info"><b>Рулетка</b><small>Крути раз в сутки: до ${fmt(G.WHEEL[G.WHEEL.length-1][1])} ${R} или полная энергия</small></div>
-      <button class="btn" id="wheelGo" ${wl>0?'disabled':''}>${wl>0?'⏳ '+hms(wl):'Крутить'}</button></div>
-    <div class="item" style="opacity:.55"><div class="ic">🎰</div><div class="info"><b>Слоты</b><small>Три барабана на монеты</small></div><span class="badge">скоро</span></div>`+
-    GAMES.map(g=>{const l=playsLeft(g[0]);return `<div class="item"><div class="ic">${g[1]}</div><div class="info"><b>${g[2]}</b><small>${g[3]} · до ${fmt(G.GAME_MAX[g[0]])} ${R}</small></div>
-      <button class="btn" data-play="${g[0]}" ${l<1?'disabled':''}>${l<1?'Завтра':'▶ '+l}</button></div>`}).join('')+
-    `<div class="item"><div class="ic">🔐</div><div class="info"><b>Шифр дня</b><small>Слово дня азбукой Морзе. Подсказка — в канале. ${R} ${fmt(G.CIPHER_REWARD)}</small></div>
-      <button class="btn ${cd?'done':''}" id="cipherGo" ${cd?'disabled':''}>${cd?'✓':'Разгадать'}</button></div>`;
+    `<div class="feat"><span class="fe">🎡</span><b>Рулетка</b><small>Крути раз в сутки: до ${fmt(G.WHEEL[G.WHEEL.length-1][1])} ${R} или полная энергия</small>
+      <button class="btn" id="wheelGo" ${wl>0?'disabled':''} style="align-self:flex-start">${wl>0?'⏳ '+hms(wl):'Крутить'}</button></div>
+    <div class="globby">
+      <div class="gtile soon" style="background:${grad.slots}"><span class="gbadge">скоро</span><span class="ge">🎰</span><b>Слоты</b><small>Три барабана на монеты</small><button class="btn" disabled>Скоро</button></div>`+
+      tiles.map(t=>{const l=playsLeft(t[0]);return `<div class="gtile" style="background:${grad[t[0]]}"><span class="ge">${t[1]}</span><b>${t[2]}</b><small>${t[3]} · ${l}/${G.GAME_PLAYS}</small>
+        <button class="btn" data-play="${t[0]}" ${l<1?'disabled':''}>${l<1?'Завтра':'▶ Играть'}</button></div>`}).join('')+
+      `<div class="gtile" style="background:${grad.cipher}"><span class="ge">🔐</span><b>Шифр дня</b><small>Морзе · ${fmt(G.CIPHER_REWARD)} ${R}</small>
+        <button class="btn ${cd?'done':''}" id="cipherGo" ${cd?'disabled':''}>${cd?'✓ Готово':'Разгадать'}</button></div>
+    </div>`;
 }
 function renderRewards(){
   $('rewards').innerHTML=G.REWARDS.map((r,i)=>{const open=S.total>=r[3],pct=Math.min(100,S.total/r[3]*100);
