@@ -148,9 +148,10 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
     <div class="top">
       <div class="ava" id="ava">🦝</div>
       <div class="who"><b id="uName">Енот</b><span id="lvlName">Новичок</span></div>
-      <div class="pill">Доход в час<b id="pph">+0</b></div>
+      <div class="pill">Баланс<b class="num" id="topBal">0</b></div>
     </div>
     <div class="bal"><span class="coin">R</span><span class="num" id="balance">0</span></div>
+    <div style="text-align:center;font-size:12px;color:var(--mut);margin-top:3px">🪙 игровая валюта · доход +<span class="num" id="pph">0</span>/час</div>
     <div class="lvl"><div class="lvl-row"><span id="lvlNext">До уровня —</span><span id="lvlNum">1/10</span></div><div class="bar"><i id="lvlBar" style="width:0"></i></div></div>
   </header>
   <div class="demo" id="demo">Демо-режим: прогресс хранится только на этом устройстве.</div>
@@ -273,8 +274,8 @@ function renderTop(){
   $('lvlName').textContent=G.LEVELS[i][0]+' · '+(i+1)+'/'+G.LEVELS.length;$('lvlNum').textContent=(i+1)+'/'+G.LEVELS.length;
   $('lvlBar').style.width=nx?Math.min(100,(S.total-cur)/(nx[1]-cur)*100)+'%':'100%';
   $('lvlNext').textContent=nx?'До «'+nx[0]+'»: '+fmt(nx[1]-S.total):'Максимальный уровень';
-  $('pph').textContent='+'+fmt(G.pph(S));$('sTap').textContent='+'+tapPow();$('sFr').textContent=friends;$('sRegen').textContent=G.regen(S)+'/сек';
-  $('balance').textContent=fmt(S.coins);$('wdBal').textContent=fmt(S.coins)+' '+G.TICKER;
+  $('pph').textContent=fmt(G.pph(S));$('sTap').textContent='+'+tapPow();$('sFr').textContent=friends;$('sRegen').textContent=G.regen(S)+'/сек';
+  $('balance').textContent=fmt(S.coins);$('topBal').textContent=fmt(S.coins);$('wdBal').textContent=fmt(S.coins)+' '+G.TICKER;
   $('enTxt').textContent=Math.floor(S.energy)+' / '+G.maxEn(S);$('enBar').style.width=(S.energy/G.maxEn(S)*100)+'%';
   $('coin').classList.toggle('tired',S.energy<tapPow());
 }
