@@ -72,6 +72,14 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:600}
 .ticker-track b{color:var(--gold);font-weight:700}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .gbadge{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.4);color:#fff;font-size:10px;padding:2px 8px;border-radius:99px;z-index:1}
+.newbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.newbox>h4{text-align:center;color:var(--gold);font-size:15px;margin:0 0 14px;font-weight:700}
+.newcard{border-radius:16px;padding:16px;margin-bottom:12px;color:#fff}
+.newcard:last-child{margin-bottom:0}
+.newcard .ne{font-size:26px;display:block;margin-bottom:8px}
+.newcard b{display:block;font-size:17px;margin-bottom:4px}
+.newcard small{display:block;color:rgba(255,255,255,.85);font-size:12.5px;margin-bottom:14px;line-height:1.35}
+.newcard .btn{width:100%;background:var(--gold);color:#2a1400;font-weight:700;padding:12px;border-radius:99px;font-size:14px;text-align:center}
 
 /* списки */
 .item{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r);padding:12px;margin-bottom:8px}
@@ -398,6 +406,12 @@ function renderGames(){
   $('gameList').innerHTML=
     `<div class="feat"><span class="fe">🍀</span><b>Колесо удачи</b><small>Крути раз в сутки: до ${fmt(G.WHEEL[G.WHEEL.length-1][1])} ${R} или полная энергия</small>
       <button class="btn" id="wheelGo" ${wl>0?'disabled':''} style="align-self:flex-start">${wl>0?'⏳ '+hms(wl):'Крутить'}</button></div>
+    <div class="newbox"><h4>Новые игры Raccoin</h4>
+      <div class="newcard" style="background:${grad.baccarat}"><span class="ne">🂡</span><b>Баккара</b><small>Игрок против банкира — у кого карты ближе к 9</small>
+        <button class="btn" id="bacGoNew">Играть</button></div>
+      <div class="newcard" style="background:${grad.dice}"><span class="ne">🎲</span><b>Кости</b><small>Два кубика — ставь меньше 7, ровно 7 или больше 7, честный бросок</small>
+        <button class="btn" id="diceGoNew">Играть</button></div>
+    </div>
     <div class="globby">
       <div class="gtile" style="background:${grad.roulette}"><span class="ge">🎡</span><b>Рулетка</b><small>Числа, цвета, дюжины — ставка от ${fmt(G.ROUL_MIN_BET)} ${R}</small>
         <button class="btn" id="rouletteGo">Играть</button></div>
@@ -517,8 +531,8 @@ document.addEventListener('click',async e=>{
   if(t.id==='raccoonGo')openRaccoon();
   if(t.id==='rdGo')openRd();
   if(t.id==='bjGo')openBlackjack();
-  if(t.id==='bacGo')openBaccarat();
-  if(t.id==='diceGo')openDice();
+  if(t.id==='bacGo'||t.id==='bacGoNew')openBaccarat();
+  if(t.id==='diceGo'||t.id==='diceGoNew')openDice();
 });
 $('claim').onclick=()=>{const since=Date.now()-(S.lastClaimAt||0);if(since<DAY_MS){renderTasks();return}if(since>2*DAY_MS)S.streak=0;S.streak++;
   const v=G.DAILY[Math.min(S.streak,G.DAILY.length)-1];earn(v);S.lastClaim=dkey();S.lastClaimAt=Date.now();claims.push({t:'daily',amt:v});
