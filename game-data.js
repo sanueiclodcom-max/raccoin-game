@@ -73,7 +73,16 @@
     RD_MULT_W: [40, 28, 18, 10, 4],   // чем крупнее множитель — тем реже
     // 21 (блэкджек): бесконечная колода, карта берётся независимо; против дилера, дилер берёт до 17+
     BJ_MIN_BET: 100,
-    BJ_MAX_BET: 10000000
+    BJ_MAX_BET: 10000000,
+    // Баккара: игрок/банкир/ничья, стандартные правила добора третьей карты
+    BAC_MIN_BET: 100,
+    BAC_MAX_BET: 10000000,
+    // Кости: сумма двух костей — меньше 7 / ровно 7 / больше 7
+    DICE_MIN_BET: 100,
+    DICE_MAX_BET: 10000000,
+    DICE_UNDER_MULT: 2.2,
+    DICE_OVER_MULT: 2.2,
+    DICE_SEVEN_MULT: 5.5
   };
 
   GAME.cardLvl = (S, id) => (S.cards && S.cards[id]) || 0;
@@ -99,6 +108,9 @@
     return total;
   };
   GAME.bjIsBlackjack = cards => cards.length === 2 && GAME.bjTotal(cards) === 21;
+  // Баккара: очки карты (туз=1, 2-9=номинал, 10/валет/дама/король=0); сумма руки — последняя цифра
+  GAME.bacVal = r => (r >= 10 ? 0 : r);
+  GAME.bacTotal = cards => cards.reduce((s, r) => s + GAME.bacVal(r), 0) % 10;
   GAME.lvlIdx = total => { let i = 0; GAME.LEVELS.forEach((l, k) => { if (total >= l[1]) i = k; }); return i; };
   // сколько стоит перейти от уровней prev к уровням next
   GAME.spent = (prev, next) => {
