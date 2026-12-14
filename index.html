@@ -171,6 +171,16 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 .av-plane{position:absolute;left:14px;bottom:14px;font-size:30px;transition:transform .12s linear}
 .av-mult{font-size:34px;font-weight:800;color:var(--gold);text-shadow:0 0 14px rgba(255,180,60,.5)}
 .av-res{text-align:center;font-weight:700;font-size:14px;min-height:18px}
+/* камнепад */
+.cn{display:flex;flex-direction:column;gap:10px}
+.cn-board{position:relative;height:150px;border-radius:14px;background:#140a12;border:1px solid var(--line);overflow:hidden}
+.cn-peg{position:absolute;width:5px;height:5px;border-radius:50%;background:#55202f}
+.cn-stone{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9a9aa2,#4a4a52);box-shadow:0 2px 4px rgba(0,0,0,.5);transition:left 1.1s cubic-bezier(.3,.7,.4,1),top 1.1s cubic-bezier(.3,.7,.4,1)}
+.cn-slots{display:flex;height:30px;border-radius:0 0 10px 10px;overflow:hidden}
+.cn-slot{flex:1;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;color:#fff;border-right:1px solid rgba(0,0,0,.3)}
+.cn-slot:last-child{border-right:none}
+.cn-slot.hit{outline:2px solid var(--gold);outline-offset:-2px}
+.cn-res{text-align:center;font-weight:700;font-size:14px;min-height:18px}
 /* кошелёк */
 #tonBtn{display:flex;justify-content:center;margin-bottom:8px;min-height:44px}.wok{text-align:center;color:var(--ok);font-size:13px;margin-bottom:8px}
 </style>
@@ -347,7 +357,7 @@ const GAMES=[['catch','🪙','Ловец монет','30 секунд: лови 
 const playsLeft=g=>{if(S.games.day!==uday())S.games={day:uday(),plays:{}};return G.GAME_PLAYS-(S.games.plays[g]||0)};
 function renderGames(){
   const wl=S.wheelAt+G.WHEEL_HOURS*36e5-Date.now(),cd=S.cipherDay===uday();
-  const grad={roulette:'linear-gradient(135deg,#7b1fa2,#e01437)',slots:'linear-gradient(135deg,#ff6a00,#ee0979)',catch:'linear-gradient(135deg,#f7971e,#ffb300)',run:'linear-gradient(135deg,#0f9b8e,#38ef7d)',memory:'linear-gradient(135deg,#4e54c8,#8f94fb)',react:'linear-gradient(135deg,#ff512f,#dd2476)',cipher:'linear-gradient(135deg,#243b55,#2c5364)',blackjack:'linear-gradient(135deg,#2b2b30,#46464e)',poker:'linear-gradient(135deg,#0f5132,#1a8a52)',battle:'linear-gradient(135deg,#0b3d63,#1a6fa8)',aviator:'linear-gradient(135deg,#c21f3b,#780f24)'};
+  const grad={roulette:'linear-gradient(135deg,#7b1fa2,#e01437)',slots:'linear-gradient(135deg,#ff6a00,#ee0979)',catch:'linear-gradient(135deg,#f7971e,#ffb300)',run:'linear-gradient(135deg,#0f9b8e,#38ef7d)',memory:'linear-gradient(135deg,#4e54c8,#8f94fb)',react:'linear-gradient(135deg,#ff512f,#dd2476)',cipher:'linear-gradient(135deg,#243b55,#2c5364)',blackjack:'linear-gradient(135deg,#2b2b30,#46464e)',poker:'linear-gradient(135deg,#0f5132,#1a8a52)',battle:'linear-gradient(135deg,#0b3d63,#1a6fa8)',aviator:'linear-gradient(135deg,#c21f3b,#780f24)',camnepad:'linear-gradient(135deg,#8a5a16,#2a3a28)'};
   const tiles=GAMES.map(g=>[g[0],g[1],g[2],'до '+fmt(G.GAME_MAX[g[0]])+' '+R]);
   $('gameList').innerHTML=
     `<div class="feat"><span class="fe">🍀</span><b>Колесо удачи</b><small>Крути раз в сутки: до ${fmt(G.WHEEL[G.WHEEL.length-1][1])} ${R} или полная энергия</small>
@@ -357,6 +367,8 @@ function renderGames(){
         <button class="btn" id="rouletteGo">Играть</button></div>
       <div class="gtile" style="background:${grad.aviator}"><span class="ge">✈️</span><b>Авиатор</b><small>Забери выигрыш, пока не улетел · от ${fmt(G.ROUL_MIN_BET)} ${R}</small>
         <button class="btn" id="aviatorGo">Играть</button></div>
+      <div class="gtile" style="background:${grad.camnepad}"><span class="ge">🪨</span><b>Камнепад</b><small>В центр чаще, по краям — до ×10 · от ${fmt(G.CAMN_MIN_BET)} ${R}</small>
+        <button class="btn" id="camnGo">Играть</button></div>
       <div class="gtile soon" style="background:${grad.blackjack}"><span class="gbadge">скоро</span><span class="ge">🃏</span><b>21 (Блэкджек)</b><small>Набери 21 против дилера</small><button class="btn" disabled>Скоро</button></div>
       <div class="gtile soon" style="background:${grad.poker}"><span class="gbadge">скоро</span><span class="ge">♠️</span><b>Покер</b><small>Собери лучшую комбинацию</small><button class="btn" disabled>Скоро</button></div>
       <div class="gtile soon" style="background:${grad.battle}"><span class="gbadge">скоро</span><span class="ge">🚢</span><b>Морской бой</b><small>Потопи флот соперника</small><button class="btn" disabled>Скоро</button></div>
@@ -450,6 +462,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='comboGo')openCombo();
   if(t.id==='rouletteGo')openRoulette();
   if(t.id==='aviatorGo')openAviator();
+  if(t.id==='camnGo')openCamnepad();
 });
 $('claim').onclick=()=>{const since=Date.now()-(S.lastClaimAt||0);if(since<DAY_MS){renderTasks();return}if(since>2*DAY_MS)S.streak=0;S.streak++;
   const v=G.DAILY[Math.min(S.streak,G.DAILY.length)-1];earn(v);S.lastClaim=dkey();S.lastClaimAt=Date.now();claims.push({t:'daily',amt:v});
@@ -717,6 +730,63 @@ function openAviator(){
     if(e.target.id==='avMinus'&&!active)setStake(stake-100);
     else if(e.target.id==='avPlus'&&!active)setStake(stake+100);
     else if(e.target.id==='avGo')go();
+  };
+}
+
+// ---------- камнепад: камень падает через ряды штырьков — в центр чаще, по краям реже ----------
+function openCamnepad(){
+  gameStop=null;$('ovT').textContent='🪨 Камнепад';$('ov').classList.add('on');
+  let stake=100;
+  const chipCols=['#5e5e5e','#1a6fa8','#1a8a52','#993c1d','#7b1fa2'];
+  const slotCols=['#993c1d','#c9601f','#b8862a','#6b6b2a','#3a4a2a','#2a3a28','#3a4a2a','#6b6b2a','#b8862a','#c9601f','#993c1d'];
+  const rows=G.CAMN_ROWS,slotsN=G.CAMN_MULT.length;
+  $('stage').innerHTML=`<div class="cn">
+    <div class="cn-board" id="cnBoard"><div class="cn-stone" id="cnStone"></div></div>
+    <div class="cn-slots" id="cnSlots">${G.CAMN_MULT.map((m,i)=>`<div class="cn-slot" id="cnSlot${i}" style="background:${slotCols[i]}">${m}x</div>`).join('')}</div>
+    <div class="cn-res" id="cnRes">Брось камень — куда упадёт, решает сервер</div>
+    <div class="rl-stakebox"><div class="rl-stakebtn" id="cnMinus">−</div><div class="rl-stakeval" id="cnVal">${fmt(stake)} ${R}</div><div class="rl-stakebtn" id="cnPlus">+</div></div>
+    <div class="rl-chips">${[100,500,1000,5000,25000].map((v,i)=>`<div class="rl-chip" data-chip="${v}" style="background:${chipCols[i]}">${fmt(v)}</div>`).join('')}</div>
+    <button class="btn wide" id="cnGo">Бросить камень</button>
+  </div>`;
+  const board=$('cnBoard'),stone=$('cnStone');
+  for(let r=0;r<rows;r++){const n=r+3;for(let i=0;i<n;i++){
+    const x=50+(i-(n-1)/2)*(94/n),y=12+r*(104/rows);
+    const p=document.createElement('div');p.className='cn-peg';p.style.left='calc('+x+'% - 2.5px)';p.style.top=y+'px';board.appendChild(p);
+  }}
+  const resetStone=()=>{stone.style.transition='none';stone.style.left='calc(50% - 9px)';stone.style.top='4px';void stone.offsetWidth;stone.style.transition='';};
+  resetStone();
+  const setStake=v=>{stake=Math.max(G.CAMN_MIN_BET,Math.min(G.CAMN_MAX_BET,Math.round(v)));$('cnVal').textContent=fmt(stake)+' '+R};
+  function localDrop(){let pos=0;for(let i=0;i<rows;i++)if(Math.random()<0.5)pos++;return pos}
+  async function go(){
+    if(stake>S.coins)return toast('Не хватает монет');
+    const btn=$('cnGo');btn.disabled=true;btn.textContent='Падает…';
+    document.querySelectorAll('.cn-slot.hit').forEach(el=>el.classList.remove('hit'));
+    resetStone();
+    let slot,mult,payout,net;
+    try{
+      if(ONLINE){await flush();const d=await api('camnepad',{amount:stake});
+        if(!d.ok){btn.disabled=false;btn.textContent='Бросить камень';toast(d.error||'Не получилось');if(d.state)apply(d);return}
+        apply(d);({slot,mult,payout,net}=d);
+      }else{
+        slot=localDrop();mult=G.CAMN_MULT[slot];payout=Math.floor(stake*mult);net=payout-stake;
+        S.coins-=stake;if(payout>0){S.coins+=payout;if(net>0)S.total+=net}save();
+      }
+    }catch(e){btn.disabled=false;btn.textContent='Бросить камень';toast('Нет связи, попробуй позже');return}
+    const pct=(slot+0.5)/slotsN*100;
+    stone.style.left='calc('+pct+'% - 9px)';stone.style.top='118px';
+    haptic('light');
+    setTimeout(()=>{
+      $('cnSlot'+slot).classList.add('hit');
+      $('cnRes').innerHTML=net>0?`✅ Выпало <b>${mult}x</b> — +${fmt(net)} ${R}`:`Выпало <b>${mult}x</b> — −${fmt(stake-payout)} ${R}`;
+      btn.disabled=false;btn.textContent='Бросить камень';
+      haptic(net>0?'ok':'err');render();
+    },1150);
+  }
+  $('stage').onclick=e=>{
+    const chip=e.target.closest('[data-chip]');if(chip){setStake(Number(chip.dataset.chip));haptic('light');return}
+    if(e.target.id==='cnMinus')setStake(stake-100);
+    else if(e.target.id==='cnPlus')setStake(stake+100);
+    else if(e.target.id==='cnGo')go();
   };
 }
 
