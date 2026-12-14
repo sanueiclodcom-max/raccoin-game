@@ -165,6 +165,12 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 .rl-chip{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:9px;color:#fff;border:2px dashed rgba(255,255,255,.5)}
 .rl-chip.on{border:2px solid var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .rl-res{text-align:center;font-weight:800;font-size:15px;min-height:20px}
+/* авиатор */
+.av{display:flex;flex-direction:column;gap:10px}
+.av-sky{position:relative;height:150px;border-radius:14px;background:linear-gradient(180deg,#1a2744,#0d1322);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.av-plane{position:absolute;left:14px;bottom:14px;font-size:30px;transition:transform .12s linear}
+.av-mult{font-size:34px;font-weight:800;color:var(--gold);text-shadow:0 0 14px rgba(255,180,60,.5)}
+.av-res{text-align:center;font-weight:700;font-size:14px;min-height:18px}
 /* кошелёк */
 #tonBtn{display:flex;justify-content:center;margin-bottom:8px;min-height:44px}.wok{text-align:center;color:var(--ok);font-size:13px;margin-bottom:8px}
 </style>
@@ -349,7 +355,8 @@ function renderGames(){
     <div class="globby">
       <div class="gtile" style="background:${grad.roulette}"><span class="ge">🎡</span><b>Рулетка</b><small>Числа, цвета, дюжины — ставка от ${fmt(G.ROUL_MIN_BET)} ${R}</small>
         <button class="btn" id="rouletteGo">Играть</button></div>
-      <div class="gtile soon" style="background:${grad.aviator}"><span class="gbadge">скоро</span><span class="ge">✈️</span><b>Авиатор</b><small>Забери выигрыш, пока не улетел</small><button class="btn" disabled>Скоро</button></div>
+      <div class="gtile" style="background:${grad.aviator}"><span class="ge">✈️</span><b>Авиатор</b><small>Забери выигрыш, пока не улетел · от ${fmt(G.ROUL_MIN_BET)} ${R}</small>
+        <button class="btn" id="aviatorGo">Играть</button></div>
       <div class="gtile soon" style="background:${grad.blackjack}"><span class="gbadge">скоро</span><span class="ge">🃏</span><b>21 (Блэкджек)</b><small>Набери 21 против дилера</small><button class="btn" disabled>Скоро</button></div>
       <div class="gtile soon" style="background:${grad.poker}"><span class="gbadge">скоро</span><span class="ge">♠️</span><b>Покер</b><small>Собери лучшую комбинацию</small><button class="btn" disabled>Скоро</button></div>
       <div class="gtile soon" style="background:${grad.battle}"><span class="gbadge">скоро</span><span class="ge">🚢</span><b>Морской бой</b><small>Потопи флот соперника</small><button class="btn" disabled>Скоро</button></div>
@@ -442,6 +449,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='cipherGo')openCipher();
   if(t.id==='comboGo')openCombo();
   if(t.id==='rouletteGo')openRoulette();
+  if(t.id==='aviatorGo')openAviator();
 });
 $('claim').onclick=()=>{const since=Date.now()-(S.lastClaimAt||0);if(since<DAY_MS){renderTasks();return}if(since>2*DAY_MS)S.streak=0;S.streak++;
   const v=G.DAILY[Math.min(S.streak,G.DAILY.length)-1];earn(v);S.lastClaim=dkey();S.lastClaimAt=Date.now();claims.push({t:'daily',amt:v});
@@ -648,6 +656,67 @@ function openRoulette(){
     if(e.target.id==='rlMinus')setStake(stake-100);
     else if(e.target.id==='rlPlus')setStake(stake+100);
     else if(e.target.id==='rlSpin')spin();
+  };
+}
+
+// ---------- авиатор: множитель растёт, пока не улетел — забери вовремя ----------
+function openAviator(){
+  gameStop=null;$('ovT').textContent='✈️ Авиатор';$('ov').classList.add('on');
+  let stake=100,timer=null,poll=null,active=false,startedAt=0;
+  const chipCols=['#5e5e5e','#1a6fa8','#1a8a52','#993c1d','#7b1fa2'];
+  $('stage').innerHTML=`<div class="av">
+    <div class="av-sky"><div class="av-plane" id="avPlane">✈️</div><div class="av-mult" id="avMult">1.00x</div></div>
+    <div class="av-res" id="avRes">Сделай ставку и жди взлёта</div>
+    <div class="rl-stakebox"><div class="rl-stakebtn" id="avMinus">−</div><div class="rl-stakeval" id="avVal">${fmt(stake)} ${R}</div><div class="rl-stakebtn" id="avPlus">+</div></div>
+    <div class="rl-chips">${[100,500,1000,5000,25000].map((v,i)=>`<div class="rl-chip" data-chip="${v}" style="background:${chipCols[i]}">${fmt(v)}</div>`).join('')}</div>
+    <button class="btn wide" id="avGo">Сделать ставку</button>
+  </div>`;
+  const setStake=v=>{if(active)return;stake=Math.max(G.ROUL_MIN_BET,Math.min(G.ROUL_MAX_BET,Math.round(v)));$('avVal').textContent=fmt(stake)+' '+R};
+  const localMult=()=>Math.exp(G.AVIATOR_K*((Date.now()-startedAt)/1000));
+  function stopAll(){clearInterval(timer);clearInterval(poll);timer=poll=null}
+  function settle(busted,multiplier,net){
+    stopAll();active=false;
+    const btn=$('avGo');btn.disabled=false;btn.textContent='Сделать ставку';
+    $('avMult').textContent=multiplier.toFixed(2)+'x';$('avPlane').style.transform='none';
+    $('avRes').innerHTML=busted?`💥 Улетел на <b>${multiplier.toFixed(2)}x</b> — ставка сгорела`:`✅ Забрал на <b>${multiplier.toFixed(2)}x</b> — +${fmt(net)} ${R}`;
+    haptic(busted?'err':'ok');render();
+  }
+  async function cashout(){
+    if(!active)return;stopAll();
+    const btn=$('avGo');btn.disabled=true;btn.textContent='Забираем…';
+    try{
+      if(ONLINE){await flush();const d=await api('aviator-cashout',{});
+        if(d.ok){apply(d);settle(d.busted,d.multiplier,d.net)}else{toast(d.error||'Не получилось');settle(true,1,0)}}
+      else{const m=localMult(),payout=Math.floor(stake*m),net=payout-stake;S.coins+=payout;if(net>0)S.total+=net;save();settle(false,m,net)}
+    }catch(e){toast('Нет связи, попробуй позже');btn.disabled=false;btn.textContent='Забрать '+localMult().toFixed(2)+'x'}
+  }
+  async function go(){
+    if(active)return cashout();
+    if(stake>S.coins)return toast('Не хватает монет');
+    const btn=$('avGo');btn.disabled=true;btn.textContent='Взлетаем…';
+    let offlineCrash=null;
+    try{
+      if(ONLINE){await flush();const d=await api('aviator-start',{amount:stake});
+        if(!d.ok){btn.disabled=false;btn.textContent='Сделать ставку';toast(d.error||'Не получилось');if(d.state)apply(d);return}apply(d)}
+      else{S.coins-=stake;save();const r=Math.random();offlineCrash=Math.max(1,Math.min(Math.floor((1-G.AVIATOR_EDGE)/(1-r)*100)/100,1000))}
+    }catch(e){btn.disabled=false;btn.textContent='Сделать ставку';toast('Нет связи, попробуй позже');return}
+    active=true;startedAt=Date.now();btn.disabled=false;$('avRes').textContent='В полёте…';haptic('light');
+    timer=setInterval(()=>{
+      const m=localMult();$('avMult').textContent=m.toFixed(2)+'x';$('avGo').textContent='Забрать '+m.toFixed(2)+'x';
+      $('avPlane').style.transform=`translate(${Math.min(m*16,210)}px, -${Math.min(m*12,95)}px)`;
+      if(!ONLINE&&m>=offlineCrash)settle(true,offlineCrash,0);
+    },100);
+    if(ONLINE)poll=setInterval(async()=>{
+      try{const d=await api('aviator-status');
+        if(d.active===false){stopAll();if(d.busted){apply(d);settle(true,d.multiplier,0)}}
+      }catch(e){}
+    },600);
+  }
+  $('stage').onclick=e=>{
+    const chip=e.target.closest('[data-chip]');if(chip&&!active){setStake(Number(chip.dataset.chip));haptic('light');return}
+    if(e.target.id==='avMinus'&&!active)setStake(stake-100);
+    else if(e.target.id==='avPlus'&&!active)setStake(stake+100);
+    else if(e.target.id==='avGo')go();
   };
 }
 

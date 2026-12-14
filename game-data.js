@@ -48,7 +48,10 @@
     // Рулетка: ставки на монеты, крутить можно сколько угодно раз — выигрыш решает сервер
     ROUL_MIN_BET: 100,
     ROUL_MAX_BET: 10000000,
-    ROUL_RED: [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]
+    ROUL_RED: [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36],
+    // Авиатор: множитель растёт как e^(K*t) — та же формула, что и на сервере
+    AVIATOR_K: 0.12,
+    AVIATOR_EDGE: 0.04
   };
 
   GAME.cardLvl = (S, id) => (S.cards && S.cards[id]) || 0;
@@ -78,7 +81,8 @@
   };
   GAME.fresh = () => ({ coins: 0, total: 0, energy: 1000, tapLvl: 0, enLvl: 0, regenLvl: 0, cards: {},
     refills: 3, refDay: '', streak: 0, lastClaim: '', lastClaimAt: 0, games: { day: '', plays: {} }, saved: Date.now(),
-    wheelAt: 0, cipherDay: '', comboDay: '', comboTryDay: '', comboTries: 0, wallet: '' });
+    wheelAt: 0, cipherDay: '', comboDay: '', comboTryDay: '', comboTries: 0, wallet: '',
+    aviatorAmt: 0, aviatorCrash: 0, aviatorAt: 0 });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = GAME;
   else root.GAME = GAME;
