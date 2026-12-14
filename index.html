@@ -63,6 +63,7 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:600}
 .gtile .btn{position:relative;z-index:1;padding:8px;font-size:12px;width:100%}
 .gtile.soon{opacity:.72}
 .ticker{position:relative;overflow:hidden;border-radius:14px;margin-bottom:12px;padding:9px 0;background:linear-gradient(90deg,#3c1622,#2d1019 50%,#3c1622);border:1px solid var(--line);box-shadow:inset 0 0 14px rgba(0,0,0,.4)}
+.online-badge{font-size:12px;font-weight:600;color:#8fd4a0;vertical-align:middle;margin-left:4px}
 .ticker::before,.ticker::after{content:"";position:absolute;top:0;bottom:0;width:26px;z-index:2}
 .ticker::before{left:0;background:linear-gradient(90deg,#2d1019,transparent)}
 .ticker::after{right:0;background:linear-gradient(270deg,#2d1019,transparent)}
@@ -247,7 +248,7 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 
     <!-- ИГРЫ (главный экран — казино-лобби) -->
     <section class="view on" id="v-games">
-      <h2>🎰 Игры Raccoin</h2><p class="sub">Крути рулетку и играй — на игровые монеты</p>
+      <h2>🎰 Игры Raccoin <span id="onlineBadge" class="online-badge" style="display:none"></span></h2><p class="sub">Крути рулетку и играй — на игровые монеты</p>
       <div class="ticker"><div class="ticker-track" id="winTrack"></div></div>
       <div id="gameList"></div>
     </section>
@@ -407,6 +408,13 @@ function renderWins(list){
 async function loadWins(){
   if(!ONLINE)return;
   try{renderWins((await api('recent-wins')).list)}catch(e){}
+}
+// Честный счётчик "онлайн" — реальные игроки за последние 5 минут, без накрутки
+async function loadOnline(){
+  const b=$('onlineBadge');if(!b)return;
+  if(!ONLINE){b.style.display='none';return}
+  try{const d=await api('online-count');b.textContent=`🟢 ${fmt(d.online)} онлайн`;b.style.display='inline'}
+  catch(e){b.style.display='none'}
 }
 function renderRewards(){
   $('rewards').innerHTML=G.REWARDS.map((r,i)=>{const open=S.total>=r[3],pct=Math.min(100,S.total/r[3]*100);
@@ -731,7 +739,7 @@ function openAviator(){
     try{
       if(ONLINE){await flush();const d=await api('aviator-start',{amount:stake});
         if(!d.ok){btn.disabled=false;btn.textContent='Сделать ставку';toast(d.error||'Не получилось');if(d.state)apply(d);return}apply(d)}
-      else{S.coins-=stake;save();const r=Math.random();offlineCrash=Math.max(1,Math.min(Math.floor((1-G.AVIATOR_EDGE)/(1-r)*100)/100,1000))}
+      else{S.coins-=stake;save();const r=Math.max(Math.random(),Math.random());offlineCrash=Math.max(1,Math.min(Math.floor((1-G.AVIATOR_EDGE)/(1-r)*100)/100,1000))}
     }catch(e){btn.disabled=false;btn.textContent='Сделать ставку';toast('Нет связи, попробуй позже');return}
     active=true;startedAt=Date.now();btn.disabled=false;$('avRes').textContent='В полёте…';haptic('light');
     timer=setInterval(()=>{
@@ -962,14 +970,14 @@ async function boot(){
     if(inc>=1){earn(inc);setTimeout(()=>sheet(`<div class="em">🦝</div><h3>Пока тебя не было</h3><p>еноты заработали для тебя</p><div class="bal" style="margin:0 0 16px;font-size:30px"><span class="coin">R</span>+${fmt(inc)}</div><button class="btn wide" data-close>Спасибо, еноты!</button>`),400)}}
   const u=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user;if(u){$('uName').textContent=u.first_name||'Енот';$('ava').textContent=(u.first_name||'🦝')[0]}
   if(!ONLINE&&!INIT)$('demo').style.display='block';
-  render();loadWins();
+  render();loadWins();loadOnline();
   let last=Date.now(),tick=0;
   setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;S.energy=Math.min(G.maxEn(S),S.energy+dt*G.regen(S));
     const inc=G.pph(S)*dt/3600;if(inc>0)earn(inc);renderTop();
     if(++tick%20===0){save();if(view!=='tap'&&!$('ov').classList.contains('on')&&!$('shbg').classList.contains('show'))render()}
     else if(view==='games'&&tick%2===0&&!$('shbg').classList.contains('show'))renderGames();
     else if(view==='tasks'&&tick%4===0)renderTasks();
-    if(tick%120===0)loadWins()},500);
+    if(tick%120===0){loadWins();loadOnline()}},500);
   addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 }
 boot();
