@@ -181,6 +181,21 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 .cn-slot:last-child{border-right:none}
 .cn-slot.hit{outline:2px solid var(--gold);outline-offset:-2px}
 .cn-res{text-align:center;font-weight:700;font-size:14px;min-height:18px}
+/* енот (3 барабана) */
+.rc-reels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0c0609;border-radius:10px;padding:8px;border:2px solid var(--line)}
+.rc-cell{height:52px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#1c0f14;border-radius:8px}
+.rc-cell.win{background:linear-gradient(135deg,#5a3a0a,#2a1f06);box-shadow:0 0 0 2px var(--gold) inset}
+.rc-pay{display:flex;justify-content:space-between;gap:3px;margin-top:8px;font-size:9.5px;color:var(--sub);text-align:center}
+.rc-pay div{flex:1}
+.rc-res{text-align:center;font-weight:800;font-size:14px;min-height:18px;margin-top:4px}
+/* енот делюкс (поле 6x6) */
+.rd-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#0c0609;border-radius:10px;padding:6px;border:2px solid var(--line)}
+.rd-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:15px;background:#1c0f14;border-radius:5px}
+.rd-cell.win{background:linear-gradient(135deg,#5a3a0a,#2a1f06);box-shadow:0 0 0 2px var(--gold) inset}
+.rd-cell.mult{background:radial-gradient(circle,#4a1a6a,#1c0a2a);box-shadow:0 0 0 2px #b983ff inset;font-size:10.5px;font-weight:800;color:#e9c6ff}
+.rd-calc{margin-top:8px;background:var(--card2);border-radius:10px;padding:7px 9px;font-size:11.5px;color:var(--sub);line-height:1.55}
+.rd-res{text-align:center;font-weight:800;font-size:14px;min-height:18px;margin-top:4px}
+.rd-fs{text-align:center;color:#8fd4a0;font-size:11.5px;min-height:14px}
 /* кошелёк */
 #tonBtn{display:flex;justify-content:center;margin-bottom:8px;min-height:44px}.wok{text-align:center;color:var(--ok);font-size:13px;margin-bottom:8px}
 </style>
@@ -357,7 +372,7 @@ const GAMES=[['catch','🪙','Ловец монет','30 секунд: лови 
 const playsLeft=g=>{if(S.games.day!==uday())S.games={day:uday(),plays:{}};return G.GAME_PLAYS-(S.games.plays[g]||0)};
 function renderGames(){
   const wl=S.wheelAt+G.WHEEL_HOURS*36e5-Date.now(),cd=S.cipherDay===uday();
-  const grad={roulette:'linear-gradient(135deg,#7b1fa2,#e01437)',slots:'linear-gradient(135deg,#ff6a00,#ee0979)',catch:'linear-gradient(135deg,#f7971e,#ffb300)',run:'linear-gradient(135deg,#0f9b8e,#38ef7d)',memory:'linear-gradient(135deg,#4e54c8,#8f94fb)',react:'linear-gradient(135deg,#ff512f,#dd2476)',cipher:'linear-gradient(135deg,#243b55,#2c5364)',blackjack:'linear-gradient(135deg,#2b2b30,#46464e)',poker:'linear-gradient(135deg,#0f5132,#1a8a52)',battle:'linear-gradient(135deg,#0b3d63,#1a6fa8)',aviator:'linear-gradient(135deg,#c21f3b,#780f24)',camnepad:'linear-gradient(135deg,#8a5a16,#2a3a28)'};
+  const grad={roulette:'linear-gradient(135deg,#7b1fa2,#e01437)',slots:'linear-gradient(135deg,#ff6a00,#ee0979)',catch:'linear-gradient(135deg,#f7971e,#ffb300)',run:'linear-gradient(135deg,#0f9b8e,#38ef7d)',memory:'linear-gradient(135deg,#4e54c8,#8f94fb)',react:'linear-gradient(135deg,#ff512f,#dd2476)',cipher:'linear-gradient(135deg,#243b55,#2c5364)',blackjack:'linear-gradient(135deg,#2b2b30,#46464e)',poker:'linear-gradient(135deg,#0f5132,#1a8a52)',battle:'linear-gradient(135deg,#0b3d63,#1a6fa8)',aviator:'linear-gradient(135deg,#c21f3b,#780f24)',camnepad:'linear-gradient(135deg,#8a5a16,#2a3a28)',raccoon:'linear-gradient(135deg,#b7741a,#5a3a0a)',rd:'linear-gradient(135deg,#7b1fa2,#2a0d18)'};
   const tiles=GAMES.map(g=>[g[0],g[1],g[2],'до '+fmt(G.GAME_MAX[g[0]])+' '+R]);
   $('gameList').innerHTML=
     `<div class="feat"><span class="fe">🍀</span><b>Колесо удачи</b><small>Крути раз в сутки: до ${fmt(G.WHEEL[G.WHEEL.length-1][1])} ${R} или полная энергия</small>
@@ -372,14 +387,17 @@ function renderGames(){
       <div class="gtile soon" style="background:${grad.blackjack}"><span class="gbadge">скоро</span><span class="ge">🃏</span><b>21 (Блэкджек)</b><small>Набери 21 против дилера</small><button class="btn" disabled>Скоро</button></div>
       <div class="gtile soon" style="background:${grad.poker}"><span class="gbadge">скоро</span><span class="ge">♠️</span><b>Покер</b><small>Собери лучшую комбинацию</small><button class="btn" disabled>Скоро</button></div>
       <div class="gtile soon" style="background:${grad.battle}"><span class="gbadge">скоро</span><span class="ge">🚢</span><b>Морской бой</b><small>Потопи флот соперника</small><button class="btn" disabled>Скоро</button></div>
-      <div class="gtile soon" style="background:${grad.slots}"><span class="gbadge">скоро</span><span class="ge">🎰</span><b>Слоты</b><small>Три барабана на монеты</small><button class="btn" disabled>Скоро</button></div>`+
+      <div class="gtile" style="background:${grad.raccoon}"><span class="ge">🦝</span><b>Енот</b><small>3 барабана, одна линия · от ${fmt(G.RACCOON_MIN_BET)} ${R}</small>
+        <button class="btn" id="raccoonGo">Играть</button></div>
+      <div class="gtile" style="background:${grad.rd}"><span class="ge">🎰</span><b>Енот Делюкс</b><small>Поле 6×6, бесплатные крутки · от ${fmt(G.RD_MIN_BET)} ${R}</small>
+        <button class="btn" id="rdGo">Играть</button></div>`+
       tiles.map(t=>{const l=playsLeft(t[0]);return `<div class="gtile" style="background:${grad[t[0]]}"><span class="ge">${t[1]}</span><b>${t[2]}</b><small>${t[3]} · ${l}/${G.GAME_PLAYS}</small>
         <button class="btn" data-play="${t[0]}" ${l<1?'disabled':''}>${l<1?'Завтра':'▶ Играть'}</button></div>`}).join('')+
       `<div class="gtile" style="background:${grad.cipher}"><span class="ge">🔐</span><b>Шифр дня</b><small>Морзе · ${fmt(G.CIPHER_REWARD)} ${R}</small>
         <button class="btn ${cd?'done':''}" id="cipherGo" ${cd?'disabled':''}>${cd?'✓ Готово':'Разгадать'}</button></div>
     </div>`;
 }
-const WIN_KIND={wheel:'в рулетке',cipher:'в шифре дня',combo:'в комбо дня'};
+const WIN_KIND={wheel:'в колесе удачи',cipher:'в шифре дня',combo:'в комбо дня',roulette:'в рулетке',aviator:'в авиаторе',camnepad:'в камнепаде',raccoon:'в Еноте',raccoonDeluxe:'в Еноте Делюкс'};
 function renderWins(list){
   const el=$('winTrack');
   if(!list||!list.length){el.style.animation='none';el.innerHTML='<span>Пока нет свежих выигрышей — стань первым!</span>';return}
@@ -463,6 +481,8 @@ document.addEventListener('click',async e=>{
   if(t.id==='rouletteGo')openRoulette();
   if(t.id==='aviatorGo')openAviator();
   if(t.id==='camnGo')openCamnepad();
+  if(t.id==='raccoonGo')openRaccoon();
+  if(t.id==='rdGo')openRd();
 });
 $('claim').onclick=()=>{const since=Date.now()-(S.lastClaimAt||0);if(since<DAY_MS){renderTasks();return}if(since>2*DAY_MS)S.streak=0;S.streak++;
   const v=G.DAILY[Math.min(S.streak,G.DAILY.length)-1];earn(v);S.lastClaim=dkey();S.lastClaimAt=Date.now();claims.push({t:'daily',amt:v});
@@ -787,6 +807,138 @@ function openCamnepad(){
     if(e.target.id==='cnMinus')setStake(stake-100);
     else if(e.target.id==='cnPlus')setStake(stake+100);
     else if(e.target.id==='cnGo')go();
+  };
+}
+
+// ---------- енот: 3 барабана, выигрыш — три одинаковых подряд на средней линии ----------
+function raccoonPickLocal(){
+  const w=G.RACCOON_W,tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
+  for(let i=0;i<w.length;i++){if(r<w[i])return i;r-=w[i]}
+  return w.length-1;
+}
+function openRaccoon(){
+  gameStop=null;$('ovT').textContent='🦝 Енот';$('ov').classList.add('on');
+  let stake=100;
+  const chipCols=['#5e5e5e','#1a6fa8','#1a8a52','#993c1d','#7b1fa2'];
+  $('stage').innerHTML=`<div class="cn">
+    <div class="rc-reels" id="rcReels">${[0,1,2].map(()=>`<div class="rc-cell">🍒</div>`).join('')}</div>
+    <div class="rc-pay">${G.RACCOON_SYMS.map((s,i)=>`<div>${s}${s}${s}<br>×${G.RACCOON_MULT[i]}</div>`).join('')}</div>
+    <div class="rc-res" id="rcRes">Три одинаковых подряд — выигрыш</div>
+    <div class="rl-stakebox"><div class="rl-stakebtn" id="rcMinus">−</div><div class="rl-stakeval" id="rcVal">${fmt(stake)} ${R}</div><div class="rl-stakebtn" id="rcPlus">+</div></div>
+    <div class="rl-chips">${[100,500,1000,5000,25000].map((v,i)=>`<div class="rl-chip" data-chip="${v}" style="background:${chipCols[i]}">${fmt(v)}</div>`).join('')}</div>
+    <button class="btn wide" id="rcGo">Крутить барабаны</button>
+  </div>`;
+  const setStake=v=>{stake=Math.max(G.RACCOON_MIN_BET,Math.min(G.RACCOON_MAX_BET,Math.round(v)));$('rcVal').textContent=fmt(stake)+' '+R};
+  async function go(){
+    if(stake>S.coins)return toast('Не хватает монет');
+    const btn=$('rcGo');btn.disabled=true;btn.textContent='Крутим…';
+    let reels,mult,payout,net;
+    try{
+      if(ONLINE){await flush();const d=await api('raccoon',{amount:stake});
+        if(!d.ok){btn.disabled=false;btn.textContent='Крутить барабаны';toast(d.error||'Не получилось');if(d.state)apply(d);return}
+        apply(d);({reels,mult,payout,net}=d);
+      }else{
+        reels=[raccoonPickLocal(),raccoonPickLocal(),raccoonPickLocal()];
+        mult=(reels[0]===reels[1]&&reels[1]===reels[2])?G.RACCOON_MULT[reels[0]]:0;
+        payout=Math.floor(stake*mult);net=payout-stake;
+        S.coins-=stake;if(payout>0){S.coins+=payout;if(net>0)S.total+=net}save();
+      }
+    }catch(e){btn.disabled=false;btn.textContent='Крутить барабаны';toast('Нет связи, попробуй позже');return}
+    const cells=document.querySelectorAll('#rcReels .rc-cell');
+    reels.forEach((r,i)=>{cells[i].textContent=G.RACCOON_SYMS[r];cells[i].classList.toggle('win',mult>0)});
+    $('rcRes').innerHTML=net>0?`✅ ×${mult} — +${fmt(net)} ${R}`:'Не повезло — попробуй ещё';
+    btn.disabled=false;btn.textContent='Крутить барабаны';
+    haptic(net>0?'ok':'err');render();
+  }
+  $('stage').onclick=e=>{
+    const chip=e.target.closest('[data-chip]');if(chip){setStake(Number(chip.dataset.chip));haptic('light');return}
+    if(e.target.id==='rcMinus')setStake(stake-100);
+    else if(e.target.id==='rcPlus')setStake(stake+100);
+    else if(e.target.id==='rcGo')go();
+  };
+}
+
+// ---------- енот делюкс: поле 6x6, считаем количество 🦝 по всему полю, бесплатные крутки, 1 множитель за прокрут ----------
+const RD_FILLER=['🍒','🍋','🔔','💎','7️⃣'];
+function rdTierLocal(k){
+  if(k>=6)return{mult:20,fs:20};
+  if(k===5)return{mult:10,fs:0};
+  if(k===4)return{mult:5,fs:10};
+  if(k===3)return{mult:2,fs:0};
+  if(k===2)return{mult:1,fs:0};
+  return{mult:0,fs:0};
+}
+function rdWeightedLocal(w){const tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<w.length;i++){if(r<w[i])return i;r-=w[i]}return w.length-1}
+function openRd(){
+  gameStop=null;$('ovT').textContent='🎰 Енот Делюкс';$('ov').classList.add('on');
+  let stake=100;
+  const chipCols=['#5e5e5e','#1a6fa8','#1a8a52','#993c1d','#7b1fa2'];
+  const render2=()=>{
+    const fs=S.rdFreeSpins||0;
+    $('rdStakeRow').style.display=fs>0?'none':'flex';
+    $('rdFs').textContent=fs>0?`🎁 Бесплатных круток: ${fs} (ставка ${fmt(S.rdFreeStake)} ${R})`:'';
+    $('rdGoBtn').textContent=fs>0?'Крутить бесплатно':'Крутить поле';
+  };
+  $('stage').innerHTML=`<div class="cn">
+    <div class="rd-grid" id="rdGrid"></div>
+    <p class="rd-fs" id="rdFs"></p>
+    <div class="rd-calc" id="rdCalc">Считаем 🦝 по всему полю: 2 — ×1, 3 — ×2, 4 — ×5 + 10 бесплатных круток, 5 — ×10, 6 — ×20 + 20 бесплатных круток. Иногда падает одна клетка-множитель — если она рядом с выигрышем, усиливает его.</div>
+    <div class="rd-res" id="rdRes"></div>
+    <div class="rl-stakebox" id="rdStakeRow"><div class="rl-stakebtn" id="rdMinus">−</div><div class="rl-stakeval" id="rdVal">${fmt(stake)} ${R}</div><div class="rl-stakebtn" id="rdPlus">+</div></div>
+    <div class="rl-chips" id="rdChips">${[100,500,1000,5000,25000].map((v,i)=>`<div class="rl-chip" data-chip="${v}" style="background:${chipCols[i]}">${fmt(v)}</div>`).join('')}</div>
+    <button class="btn wide" id="rdGoBtn">Крутить поле</button>
+  </div>`;
+  const grid=$('rdGrid');
+  for(let i=0;i<36;i++){const c=document.createElement('div');c.className='rd-cell';c.textContent=RD_FILLER[Math.floor(Math.random()*RD_FILLER.length)];grid.appendChild(c)}
+  const setStake=v=>{stake=Math.max(G.RD_MIN_BET,Math.min(G.RD_MAX_BET,Math.round(v)));$('rdVal').textContent=fmt(stake)+' '+R};
+  render2();
+  async function go(){
+    const usingFree=(S.rdFreeSpins||0)>0;
+    if(!usingFree&&stake>S.coins)return toast('Не хватает монет');
+    const btn=$('rdGoBtn');btn.disabled=true;btn.textContent='Крутим…';
+    let count,baseMult,bonusMult,mult,payout,net,freeSpinsAwarded,freeSpinsLeft;
+    try{
+      if(ONLINE){await flush();const d=await api('rd-spin',{amount:stake});
+        if(!d.ok){btn.disabled=false;render2();toast(d.error||'Не получилось');if(d.state)apply(d);return}
+        apply(d);({count,baseMult,bonusMult,mult,payout,net,freeSpinsAwarded,freeSpinsLeft}=d);
+      }else{
+        const actualStake=usingFree?S.rdFreeStake:stake;
+        count=0;for(let i=0;i<G.RD_CELLS;i++)if(Math.random()<G.RD_RACC_P)count++;
+        const t=rdTierLocal(count);baseMult=t.mult;
+        bonusMult=0;if(baseMult>0&&Math.random()<G.RD_MULT_P)bonusMult=G.RD_MULT_VALUES[rdWeightedLocal(G.RD_MULT_W)];
+        mult=baseMult*(bonusMult||1);payout=Math.floor(actualStake*mult);
+        const cost=usingFree?0:actualStake;
+        if(usingFree){S.rdFreeSpins=Math.max(0,S.rdFreeSpins-1);if(S.rdFreeSpins<=0){S.rdFreeSpins=0;S.rdFreeStake=0}}
+        else S.coins-=actualStake;
+        if(payout>0)S.coins+=payout;
+        net=payout-cost;if(net>0)S.total+=net;
+        freeSpinsAwarded=t.fs;
+        if(t.fs>0){if(S.rdFreeSpins<=0)S.rdFreeStake=actualStake;S.rdFreeSpins+=t.fs}
+        freeSpinsLeft=S.rdFreeSpins;save();
+      }
+    }catch(e){btn.disabled=false;btn.textContent='Крутить поле';toast('Нет связи, попробуй позже');return}
+    const cells=document.querySelectorAll('#rdGrid .rd-cell');
+    const idx=[...Array(36).keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+    const raccSet=new Set(idx.slice(0,count));
+    let multCell=-1;if(bonusMult>0){const left=idx.filter(i=>!raccSet.has(i));multCell=left[0]}
+    cells.forEach((c,i)=>{
+      if(i===multCell){c.className='rd-cell mult';c.textContent='×'+bonusMult}
+      else if(raccSet.has(i)){c.className='rd-cell win';c.textContent='🦝'}
+      else{c.className='rd-cell';c.textContent=RD_FILLER[Math.floor(Math.random()*RD_FILLER.length)]}
+    });
+    let msg=count>=2?`🦝×${count} → ×${baseMult}`:'Меньше двух 🦝 — без выигрыша';
+    if(bonusMult>0)msg+=` × множитель ×${bonusMult} = ×${mult}`;
+    if(net>0)msg+=` — +${fmt(net)} ${R}`;
+    if(freeSpinsAwarded>0)msg+=` 🎁 +${freeSpinsAwarded} бесплатных круток!`;
+    $('rdRes').innerHTML=msg;
+    btn.disabled=false;render2();
+    haptic(net>0?'ok':'err');render();
+  }
+  $('stage').onclick=e=>{
+    const chip=e.target.closest('[data-chip]');if(chip&&(S.rdFreeSpins||0)<=0){setStake(Number(chip.dataset.chip));haptic('light');return}
+    if(e.target.id==='rdMinus'&&(S.rdFreeSpins||0)<=0)setStake(stake-100);
+    else if(e.target.id==='rdPlus'&&(S.rdFreeSpins||0)<=0)setStake(stake+100);
+    else if(e.target.id==='rdGoBtn')go();
   };
 }
 

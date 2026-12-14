@@ -87,7 +87,7 @@
   GAME.fresh = () => ({ coins: 0, total: 0, energy: 1000, tapLvl: 0, enLvl: 0, regenLvl: 0, cards: {},
     refills: 3, refDay: '', streak: 0, lastClaim: '', lastClaimAt: 0, games: { day: '', plays: {} }, saved: Date.now(),
     wheelAt: 0, cipherDay: '', comboDay: '', comboTryDay: '', comboTries: 0, wallet: '',
-    aviatorAmt: 0, aviatorCrash: 0, aviatorAt: 0 });
+    aviatorAmt: 0, aviatorCrash: 0, aviatorAt: 0, rdFreeSpins: 0, rdFreeStake: 0 });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = GAME;
   else root.GAME = GAME;
