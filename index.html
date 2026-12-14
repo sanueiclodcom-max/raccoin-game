@@ -609,11 +609,11 @@ const ROUL_WHEEL=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33
 const roulColor=n=>n===0?'#167a4a':(G.ROUL_RED.includes(n)?'#c21f3b':'#1c1c1f');
 function rlPayout(betType,betValue,n){ // та же формула, что и на сервере — для честного офлайн-демо без сети
   const color=roulColor(n)==='#167a4a'?'green':roulColor(n)==='#c21f3b'?'red':'black';
-  if(betType==='number')return Number(betValue)===n?36:0;
-  if(betType==='color')return betValue===color?2:0;
-  if(betType==='parity'){if(n===0)return 0;return(betValue==='even')===(n%2===0)?2:0}
-  if(betType==='half'){if(n===0)return 0;return(betValue==='low')===(n>=1&&n<=18)?2:0}
-  if(betType==='dozen'){if(n===0)return 0;return Number(betValue)===Math.ceil(n/12)?3:0}
+  if(betType==='number')return Number(betValue)===n?37:0;
+  if(betType==='color')return betValue===color?2.05:0;
+  if(betType==='parity'){if(n===0)return 0;return(betValue==='even')===(n%2===0)?2.05:0}
+  if(betType==='half'){if(n===0)return 0;return(betValue==='low')===(n>=1&&n<=18)?2.05:0}
+  if(betType==='dozen'){if(n===0)return 0;return Number(betValue)===Math.ceil(n/12)?3.05:0}
   return 0;
 }
 function rlTableHTML(){
