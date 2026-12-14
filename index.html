@@ -139,7 +139,9 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 
 /* мини-игры на весь экран */
 .ov{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 0%,#2c2219,var(--bg));display:none;flex-direction:column}.ov.on{display:flex}
-.ovh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:800;font-size:18px}
+.ovh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;font-weight:800;font-size:18px}
+.ovh #ovT{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-bal{display:flex;align-items:center;gap:5px;background:var(--card2);border-radius:99px;padding:6px 11px;font-size:14px;font-weight:800;color:#ffe9a8;flex:none}
 .ovh button{background:var(--card2);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600}
 #stage{flex:1;display:flex;flex-direction:column;padding:0 12px 16px;gap:10px;min-height:0}
 #stage canvas{flex:1;width:100%;border-radius:16px;background:linear-gradient(#1d1a2e,#2c2219);touch-action:none}
@@ -184,16 +186,21 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 .cn-res{text-align:center;font-weight:700;font-size:14px;min-height:18px}
 /* енот (3 барабана) */
 .rc-reels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0c0609;border-radius:10px;padding:8px;border:2px solid var(--line)}
-.rc-cell{height:52px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#1c0f14;border-radius:8px}
+.rc-cell{height:52px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#1c0f14;border-radius:8px;transition:transform .15s}
 .rc-cell.win{background:linear-gradient(135deg,#5a3a0a,#2a1f06);box-shadow:0 0 0 2px var(--gold) inset}
+.rc-cell.spin{filter:blur(1.5px);transform:scaleY(.9)}
+.rc-cell.land{animation:slotland .3s ease-out}
+@keyframes slotland{0%{transform:scaleY(.7)}55%{transform:scaleY(1.12)}100%{transform:scaleY(1)}}
 .rc-pay{display:flex;justify-content:space-between;gap:3px;margin-top:8px;font-size:9.5px;color:var(--sub);text-align:center}
 .rc-pay div{flex:1}
 .rc-res{text-align:center;font-weight:800;font-size:14px;min-height:18px;margin-top:4px}
 /* енот делюкс (поле 6x6) */
 .rd-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#0c0609;border-radius:10px;padding:6px;border:2px solid var(--line)}
-.rd-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:15px;background:#1c0f14;border-radius:5px}
+.rd-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:15px;background:#1c0f14;border-radius:5px;transition:transform .15s}
 .rd-cell.win{background:linear-gradient(135deg,#5a3a0a,#2a1f06);box-shadow:0 0 0 2px var(--gold) inset}
 .rd-cell.mult{background:radial-gradient(circle,#4a1a6a,#1c0a2a);box-shadow:0 0 0 2px #b983ff inset;font-size:10.5px;font-weight:800;color:#e9c6ff}
+.rd-cell.spin{filter:blur(1px);transform:scaleY(.88)}
+.rd-cell.land{animation:slotland .25s ease-out}
 .rd-calc{margin-top:8px;background:var(--card2);border-radius:10px;padding:7px 9px;font-size:11.5px;color:var(--sub);line-height:1.55}
 .rd-res{text-align:center;font-weight:800;font-size:14px;min-height:18px;margin-top:4px}
 .rd-fs{text-align:center;color:#8fd4a0;font-size:11.5px;min-height:14px}
@@ -278,7 +285,7 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 </div>
 <div class="toast" id="toast"></div>
 <div class="shbg" id="shbg"><div class="sheet" id="sheet"></div></div>
-<div class="ov" id="ov"><div class="ovh"><span id="ovT"></span><button id="ovX">Закрыть</button></div><div id="stage"></div></div>
+<div class="ov" id="ov"><div class="ovh"><span id="ovT"></span><span class="ov-bal" id="ovBal"><span class="coin sm">R</span><span id="ovBalVal">0</span></span><button id="ovX">Закрыть</button></div><div id="stage"></div></div>
 
 <script src="game-data.js?v=6"></script>
 <script>
@@ -335,7 +342,7 @@ function renderTop(){
   $('lvlBar').style.width=nx?Math.min(100,(S.total-cur)/(nx[1]-cur)*100)+'%':'100%';
   $('lvlNext').textContent=nx?'До «'+nx[0]+'»: '+fmt(nx[1]-S.total):'Максимальный уровень';
   $('pph').textContent=fmt(G.pph(S));$('sTap').textContent='+'+tapPow();$('sFr').textContent=friends;$('sRegen').textContent=G.regen(S)+'/сек';
-  $('balance').textContent=fmt(S.coins);$('topBal').textContent=fmt(S.coins);$('wdBal').textContent=fmt(S.coins)+' '+G.TICKER;
+  $('balance').textContent=fmt(S.coins);$('topBal').textContent=fmt(S.coins);$('wdBal').textContent=fmt(S.coins)+' '+G.TICKER;$('ovBalVal').textContent=fmt(S.coins);
   $('enTxt').textContent=Math.floor(S.energy)+' / '+G.maxEn(S);$('enBar').style.width=(S.energy/G.maxEn(S)*100)+'%';
   $('coin').classList.toggle('tired',S.energy<tapPow());
 }
@@ -840,10 +847,16 @@ function openRaccoon(){
   async function go(){
     if(stake>S.coins)return toast('Не хватает монет');
     const btn=$('rcGo');btn.disabled=true;btn.textContent='Крутим…';
+    $('rcRes').textContent='Барабаны крутятся…';
+    const cells=[...document.querySelectorAll('#rcReels .rc-cell')];
+    cells.forEach(c=>c.classList.remove('win','land'));
+    cells.forEach(c=>c.classList.add('spin'));
+    const spinT=cells.map(c=>setInterval(()=>{c.textContent=G.RACCOON_SYMS[Math.floor(Math.random()*G.RACCOON_SYMS.length)]},60));
+    const stopAllSpin=()=>spinT.forEach(clearInterval);
     let reels,mult,payout,net;
     try{
       if(ONLINE){await flush();const d=await api('raccoon',{amount:stake});
-        if(!d.ok){btn.disabled=false;btn.textContent='Крутить барабаны';toast(d.error||'Не получилось');if(d.state)apply(d);return}
+        if(!d.ok){stopAllSpin();cells.forEach(c=>c.classList.remove('spin'));btn.disabled=false;btn.textContent='Крутить барабаны';toast(d.error||'Не получилось');if(d.state)apply(d);return}
         apply(d);({reels,mult,payout,net}=d);
       }else{
         reels=[raccoonPickLocal(),raccoonPickLocal(),raccoonPickLocal()];
@@ -851,9 +864,15 @@ function openRaccoon(){
         payout=Math.floor(stake*mult);net=payout-stake;
         S.coins-=stake;if(payout>0){S.coins+=payout;if(net>0)S.total+=net}save();
       }
-    }catch(e){btn.disabled=false;btn.textContent='Крутить барабаны';toast('Нет связи, попробуй позже');return}
-    const cells=document.querySelectorAll('#rcReels .rc-cell');
-    reels.forEach((r,i)=>{cells[i].textContent=G.RACCOON_SYMS[r];cells[i].classList.toggle('win',mult>0)});
+    }catch(e){stopAllSpin();cells.forEach(c=>c.classList.remove('spin'));btn.disabled=false;btn.textContent='Крутить барабаны';toast('Нет связи, попробуй позже');return}
+    // барабаны останавливаются по очереди, как в настоящем игровом автомате
+    await Promise.all(reels.map((r,i)=>new Promise(res=>setTimeout(()=>{
+      clearInterval(spinT[i]);
+      cells[i].classList.remove('spin');cells[i].classList.add('land');
+      cells[i].textContent=G.RACCOON_SYMS[r];
+      cells[i].classList.toggle('win',mult>0);
+      haptic('light');res();
+    },420+i*380))));
     $('rcRes').innerHTML=net>0?`✅ ×${mult} — +${fmt(net)} ${R}`:'Не повезло — попробуй ещё';
     btn.disabled=false;btn.textContent='Крутить барабаны';
     haptic(net>0?'ok':'err');render();
@@ -904,10 +923,15 @@ function openRd(){
     const usingFree=(S.rdFreeSpins||0)>0;
     if(!usingFree&&stake>S.coins)return toast('Не хватает монет');
     const btn=$('rdGoBtn');btn.disabled=true;btn.textContent='Крутим…';
+    $('rdRes').textContent='Поле крутится…';
+    const cells=[...document.querySelectorAll('#rdGrid .rd-cell')];
+    cells.forEach(c=>{c.className='rd-cell spin'});
+    const spinT=cells.map(c=>setInterval(()=>{c.textContent=RD_FILLER[Math.floor(Math.random()*RD_FILLER.length)]},55));
+    const stopAllSpin=()=>spinT.forEach(clearInterval);
     let count,baseMult,bonusMult,mult,payout,net,freeSpinsAwarded,freeSpinsLeft;
     try{
       if(ONLINE){await flush();const d=await api('rd-spin',{amount:stake});
-        if(!d.ok){btn.disabled=false;render2();toast(d.error||'Не получилось');if(d.state)apply(d);return}
+        if(!d.ok){stopAllSpin();cells.forEach(c=>c.classList.remove('spin'));btn.disabled=false;render2();toast(d.error||'Не получилось');if(d.state)apply(d);return}
         apply(d);({count,baseMult,bonusMult,mult,payout,net,freeSpinsAwarded,freeSpinsLeft}=d);
       }else{
         const actualStake=usingFree?S.rdFreeStake:stake;
@@ -924,16 +948,21 @@ function openRd(){
         if(t.fs>0){if(S.rdFreeSpins<=0)S.rdFreeStake=actualStake;S.rdFreeSpins+=t.fs}
         freeSpinsLeft=S.rdFreeSpins;save();
       }
-    }catch(e){btn.disabled=false;btn.textContent='Крутить поле';toast('Нет связи, попробуй позже');return}
-    const cells=document.querySelectorAll('#rdGrid .rd-cell');
+    }catch(e){stopAllSpin();cells.forEach(c=>c.classList.remove('spin'));btn.disabled=false;btn.textContent='Крутить поле';toast('Нет связи, попробуй позже');return}
     const idx=[...Array(36).keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
     const raccSet=new Set(idx.slice(0,count));
     let multCell=-1;if(bonusMult>0){const left=idx.filter(i=>!raccSet.has(i));multCell=left[0]}
-    cells.forEach((c,i)=>{
-      if(i===multCell){c.className='rd-cell mult';c.textContent='×'+bonusMult}
-      else if(raccSet.has(i)){c.className='rd-cell win';c.textContent='🦝'}
-      else{c.className='rd-cell';c.textContent=RD_FILLER[Math.floor(Math.random()*RD_FILLER.length)]}
-    });
+    // поле останавливается колонка за колонкой слева направо, как в настоящем автомате
+    const cols=[0,1,2,3,4,5].map(col=>cells.map((c,i)=>i).filter(i=>i%6===col));
+    await Promise.all(cols.map((colIdxs,col)=>new Promise(res=>setTimeout(()=>{
+      colIdxs.forEach(i=>{
+        clearInterval(spinT[i]);
+        if(i===multCell){cells[i].className='rd-cell mult land';cells[i].textContent='×'+bonusMult}
+        else if(raccSet.has(i)){cells[i].className='rd-cell win land';cells[i].textContent='🦝'}
+        else{cells[i].className='rd-cell land';cells[i].textContent=RD_FILLER[Math.floor(Math.random()*RD_FILLER.length)]}
+      });
+      haptic('light');res();
+    },320+col*230))));
     let msg=count>=2?`🦝×${count} → ×${baseMult}`:'Меньше двух 🦝 — без выигрыша';
     if(bonusMult>0)msg+=` × множитель ×${bonusMult} = ×${mult}`;
     if(net>0)msg+=` — +${fmt(net)} ${R}`;
