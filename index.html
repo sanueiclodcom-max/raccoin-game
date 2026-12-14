@@ -146,6 +146,25 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;align-content:center}
 .mem button{aspect-ratio:1;border-radius:12px;background:var(--card2);font-size:28px;color:var(--gold)}.mem button.open{background:var(--card)}.mem button.ok{background:#2b3a25;color:var(--ok)}
 .react{flex:1;border-radius:16px;display:grid;place-items:center;text-align:center;font-size:24px;font-weight:800;padding:16px}
+/* рулетка */
+.rl{display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.rl-wheel-wrap{display:flex;justify-content:center;padding:4px 0}
+.rl-wheel{transition:transform 3.6s cubic-bezier(.17,.86,.3,1)}
+.rl-table{border-radius:14px;padding:10px;background:#140a12;border:1px solid var(--line)}
+.rl-grid{display:grid;grid-template-columns:24px repeat(12,1fr);grid-auto-rows:1fr;gap:2px}
+.rl-zero{grid-row:1/4;background:var(--ok);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#06331c}
+.rl-cell{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff}
+.rl-cell.sel,.rl-out.sel,.rl-zero.sel{box-shadow:0 0 0 2px var(--gold)}
+.rl-outer{display:grid;grid-template-columns:24px repeat(3,1fr);gap:2px;margin-top:3px}
+.rl-out{background:var(--card2);border-radius:4px;font-size:8.5px;text-align:center;padding:6px 2px;color:var(--mut)}
+.rl-eo{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:2px;grid-column:2/5}
+.rl-stakebox{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:5px}
+.rl-stakebtn{width:32px;height:32px;border-radius:9px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--gold);flex:none}
+.rl-stakeval{flex:1;text-align:center;font-size:16px;font-weight:800;color:#ffe9a8}
+.rl-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.rl-chip{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:9px;color:#fff;border:2px dashed rgba(255,255,255,.5)}
+.rl-chip.on{border:2px solid var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.rl-res{text-align:center;font-weight:800;font-size:15px;min-height:20px}
 /* кошелёк */
 #tonBtn{display:flex;justify-content:center;margin-bottom:8px;min-height:44px}.wok{text-align:center;color:var(--ok);font-size:13px;margin-bottom:8px}
 </style>
@@ -322,12 +341,18 @@ const GAMES=[['catch','🪙','Ловец монет','30 секунд: лови 
 const playsLeft=g=>{if(S.games.day!==uday())S.games={day:uday(),plays:{}};return G.GAME_PLAYS-(S.games.plays[g]||0)};
 function renderGames(){
   const wl=S.wheelAt+G.WHEEL_HOURS*36e5-Date.now(),cd=S.cipherDay===uday();
-  const grad={slots:'linear-gradient(135deg,#ff6a00,#ee0979)',catch:'linear-gradient(135deg,#f7971e,#ffb300)',run:'linear-gradient(135deg,#0f9b8e,#38ef7d)',memory:'linear-gradient(135deg,#4e54c8,#8f94fb)',react:'linear-gradient(135deg,#ff512f,#dd2476)',cipher:'linear-gradient(135deg,#243b55,#2c5364)'};
+  const grad={roulette:'linear-gradient(135deg,#7b1fa2,#e01437)',slots:'linear-gradient(135deg,#ff6a00,#ee0979)',catch:'linear-gradient(135deg,#f7971e,#ffb300)',run:'linear-gradient(135deg,#0f9b8e,#38ef7d)',memory:'linear-gradient(135deg,#4e54c8,#8f94fb)',react:'linear-gradient(135deg,#ff512f,#dd2476)',cipher:'linear-gradient(135deg,#243b55,#2c5364)',blackjack:'linear-gradient(135deg,#2b2b30,#46464e)',poker:'linear-gradient(135deg,#0f5132,#1a8a52)',battle:'linear-gradient(135deg,#0b3d63,#1a6fa8)',aviator:'linear-gradient(135deg,#c21f3b,#780f24)'};
   const tiles=GAMES.map(g=>[g[0],g[1],g[2],'до '+fmt(G.GAME_MAX[g[0]])+' '+R]);
   $('gameList').innerHTML=
-    `<div class="feat"><span class="fe">🎡</span><b>Рулетка</b><small>Крути раз в сутки: до ${fmt(G.WHEEL[G.WHEEL.length-1][1])} ${R} или полная энергия</small>
+    `<div class="feat"><span class="fe">🍀</span><b>Колесо удачи</b><small>Крути раз в сутки: до ${fmt(G.WHEEL[G.WHEEL.length-1][1])} ${R} или полная энергия</small>
       <button class="btn" id="wheelGo" ${wl>0?'disabled':''} style="align-self:flex-start">${wl>0?'⏳ '+hms(wl):'Крутить'}</button></div>
     <div class="globby">
+      <div class="gtile" style="background:${grad.roulette}"><span class="ge">🎡</span><b>Рулетка</b><small>Числа, цвета, дюжины — ставка от ${fmt(G.ROUL_MIN_BET)} ${R}</small>
+        <button class="btn" id="rouletteGo">Играть</button></div>
+      <div class="gtile soon" style="background:${grad.aviator}"><span class="gbadge">скоро</span><span class="ge">✈️</span><b>Авиатор</b><small>Забери выигрыш, пока не улетел</small><button class="btn" disabled>Скоро</button></div>
+      <div class="gtile soon" style="background:${grad.blackjack}"><span class="gbadge">скоро</span><span class="ge">🃏</span><b>21 (Блэкджек)</b><small>Набери 21 против дилера</small><button class="btn" disabled>Скоро</button></div>
+      <div class="gtile soon" style="background:${grad.poker}"><span class="gbadge">скоро</span><span class="ge">♠️</span><b>Покер</b><small>Собери лучшую комбинацию</small><button class="btn" disabled>Скоро</button></div>
+      <div class="gtile soon" style="background:${grad.battle}"><span class="gbadge">скоро</span><span class="ge">🚢</span><b>Морской бой</b><small>Потопи флот соперника</small><button class="btn" disabled>Скоро</button></div>
       <div class="gtile soon" style="background:${grad.slots}"><span class="gbadge">скоро</span><span class="ge">🎰</span><b>Слоты</b><small>Три барабана на монеты</small><button class="btn" disabled>Скоро</button></div>`+
       tiles.map(t=>{const l=playsLeft(t[0]);return `<div class="gtile" style="background:${grad[t[0]]}"><span class="ge">${t[1]}</span><b>${t[2]}</b><small>${t[3]} · ${l}/${G.GAME_PLAYS}</small>
         <button class="btn" data-play="${t[0]}" ${l<1?'disabled':''}>${l<1?'Завтра':'▶ Играть'}</button></div>`}).join('')+
@@ -416,6 +441,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='wheelGo')openWheel();
   if(t.id==='cipherGo')openCipher();
   if(t.id==='comboGo')openCombo();
+  if(t.id==='rouletteGo')openRoulette();
 });
 $('claim').onclick=()=>{const since=Date.now()-(S.lastClaimAt||0);if(since<DAY_MS){renderTasks();return}if(since>2*DAY_MS)S.streak=0;S.streak++;
   const v=G.DAILY[Math.min(S.streak,G.DAILY.length)-1];earn(v);S.lastClaim=dkey();S.lastClaimAt=Date.now();claims.push({t:'daily',amt:v});
@@ -554,6 +580,75 @@ function gReact(){
   rb.onpointerdown=()=>{if(st==='wait'){clearTimeout(tm);times.push(0);round++;rb.style.background='#8a2f2f';rb.textContent='Рано! Раунд не засчитан';st='pause';setTimeout(next,1000)}
     else if(st==='go'){const ms=performance.now()-t0;times.push(ms);round++;st='pause';rb.style.background='#25201b';rb.textContent=Math.round(ms)+' мс';haptic('medium');setTimeout(next,900)}};
   next();gameStop=()=>clearTimeout(tm);
+}
+
+// ---------- рулетка: ставки на числа/цвета, крутить можно сколько угодно раз ----------
+// порядок секторов на настоящем колесе рулетки (не порядок на столе!)
+const ROUL_WHEEL=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const roulColor=n=>n===0?'#167a4a':(G.ROUL_RED.includes(n)?'#c21f3b':'#1c1c1f');
+function rlPayout(betType,betValue,n){ // та же формула, что и на сервере — для честного офлайн-демо без сети
+  const color=roulColor(n)==='#167a4a'?'green':roulColor(n)==='#c21f3b'?'red':'black';
+  if(betType==='number')return Number(betValue)===n?36:0;
+  if(betType==='color')return betValue===color?2:0;
+  if(betType==='parity'){if(n===0)return 0;return(betValue==='even')===(n%2===0)?2:0}
+  if(betType==='half'){if(n===0)return 0;return(betValue==='low')===(n>=1&&n<=18)?2:0}
+  if(betType==='dozen'){if(n===0)return 0;return Number(betValue)===Math.ceil(n/12)?3:0}
+  return 0;
+}
+function rlTableHTML(){
+  const rows=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
+  const cell=n=>`<div class="rl-cell" data-bet="number:${n}" style="background:${roulColor(n)}">${n}</div>`;
+  return `<div class="rl-grid"><div class="rl-zero" data-bet="number:0">0</div>${rows.flat().map(cell).join('')}</div>
+    <div class="rl-outer"><div></div><div class="rl-out" data-bet="dozen:1">1-я 12</div><div class="rl-out" data-bet="dozen:2">2-я 12</div><div class="rl-out" data-bet="dozen:3">3-я 12</div></div>
+    <div class="rl-outer"><div></div><div class="rl-eo">
+      <div class="rl-out" data-bet="half:low">1–18</div><div class="rl-out" data-bet="parity:even">чёт</div><div class="rl-out" data-bet="color:red" style="color:#e05a6e">♦ красн.</div><div class="rl-out" data-bet="color:black">♦ чёрн.</div><div class="rl-out" data-bet="parity:odd">нечет</div><div class="rl-out" data-bet="half:high">19–36</div>
+    </div></div>`;
+}
+function openRoulette(){
+  gameStop=null;$('ovT').textContent='🎡 Рулетка';$('ov').classList.add('on');
+  const seg=360/ROUL_WHEEL.length,grad=ROUL_WHEEL.map((n,i)=>`${roulColor(n)} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
+  let bet={type:'color',value:'red'},stake=100,spins=0;
+  $('stage').innerHTML=`<div class="rl">
+    <div class="rl-wheel-wrap"><div class="ww" style="width:min(50vw,190px);margin:0 auto"><div class="pin"></div>
+      <div class="wheel rl-wheel" id="rlWheel" style="background:conic-gradient(${grad})"></div><div class="hub">R</div></div></div>
+    <div class="rl-table">${rlTableHTML()}</div>
+    <div class="rl-res" id="rlRes">Выбери ставку и крути</div>
+    <div class="rl-stakebox"><div class="rl-stakebtn" id="rlMinus">−</div><div class="rl-stakeval" id="rlVal">${fmt(stake)} ${R}</div><div class="rl-stakebtn" id="rlPlus">+</div></div>
+    <div class="rl-chips">${[100,500,1000,5000,25000].map((v,i)=>`<div class="rl-chip" data-chip="${v}" style="background:${['#5e5e5e','#1a6fa8','#1a8a52','#993c1d','#7b1fa2'][i]}">${fmt(v)}</div>`).join('')}</div>
+    <button class="btn wide" id="rlSpin">Крутить колесо</button>
+  </div>`;
+  const wheelEl=$('rlWheel');
+  const markSel=()=>document.querySelectorAll('#stage [data-bet]').forEach(e=>e.classList.toggle('sel',e.dataset.bet===bet.type+':'+bet.value));
+  const setStake=v=>{stake=Math.max(G.ROUL_MIN_BET,Math.min(G.ROUL_MAX_BET,Math.round(v)));$('rlVal').textContent=fmt(stake)+' '+R};
+  markSel();
+  async function spin(){
+    if(stake>S.coins){toast('Не хватает монет');return}
+    const btn=$('rlSpin');btn.disabled=true;btn.textContent='Крутится…';$('rlRes').textContent='';
+    let number,net;
+    try{
+      if(ONLINE){await flush();const d=await api('roulette',{betType:bet.type,betValue:bet.value,amount:stake});
+        if(!d.ok){btn.disabled=false;btn.textContent='Крутить колесо';toast(d.error||'Не получилось');if(d.state)apply(d);return}
+        number=d.number;net=d.net;apply(d);}
+      else{number=Math.floor(Math.random()*37);const mult=rlPayout(bet.type,bet.value,number),payout=stake*mult;net=payout-stake;
+        S.coins+=net;if(net>0)S.total+=net;save();}
+    }catch(err){btn.disabled=false;btn.textContent='Крутить колесо';toast('Нет связи, попробуй позже');return}
+    const idx=ROUL_WHEEL.indexOf(number);spins++;
+    wheelEl.style.transform=`rotate(${spins*2160-(idx+.5)*seg}deg)`;
+    setTimeout(()=>{
+      haptic(net>0?'ok':'err');
+      const col=roulColor(number);
+      $('rlRes').innerHTML=`Выпало <b style="color:${col==='#1c1c1f'?'#fff':col}">${number}</b> · ${net>0?'+'+fmt(net)+' '+R+' 🎉':'−'+fmt(stake)+' '+R}`;
+      btn.disabled=false;btn.textContent='Крутить колесо';render();
+    },3700);
+  }
+  $('stage').onclick=e=>{
+    const c=e.target.closest('[data-bet]');
+    if(c){const[type,value]=c.dataset.bet.split(':');bet={type,value:type==='number'?Number(value):value};markSel();haptic('light');return}
+    const chip=e.target.closest('[data-chip]');if(chip){setStake(Number(chip.dataset.chip));haptic('light');return}
+    if(e.target.id==='rlMinus')setStake(stake-100);
+    else if(e.target.id==='rlPlus')setStake(stake+100);
+    else if(e.target.id==='rlSpin')spin();
+  };
 }
 
 // ---------- TON-кошелёк ----------
