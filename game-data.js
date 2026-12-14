@@ -56,7 +56,24 @@
     CAMN_MIN_BET: 100,
     CAMN_MAX_BET: 10000000,
     CAMN_ROWS: 10,
-    CAMN_MULT: [14, 7, 3, 1.4, 0.3, 0.15, 0.3, 1.4, 3, 7, 14]
+    CAMN_MULT: [14, 7, 3, 1.4, 0.3, 0.15, 0.3, 1.4, 3, 7, 14],
+    // Енот: 3 барабана, считается только средняя линия — три одинаковых символа подряд
+    RACCOON_MIN_BET: 100,
+    RACCOON_MAX_BET: 10000000,
+    RACCOON_SYMS: ['🍒', '🍋', '🔔', '💎', '7️⃣', '🦝'],
+    RACCOON_W: [30, 25, 20, 15, 7, 3],          // вес символа на барабане (чем больше — тем чаще выпадает)
+    RACCOON_MULT: [10, 15, 25, 50, 100, 250],   // выплата за 3 одинаковых подряд
+    // Енот Делюкс: поле 6x6, считаем количество символа 🦝 по всему полю (без линий)
+    RD_MIN_BET: 100,
+    RD_MAX_BET: 10000000,
+    RD_CELLS: 36,
+    RD_RACC_P: 0.05,          // вероятность, что клетка окажется енотом
+    RD_MULT_P: 0.08,          // вероятность, что за прокрут выпадет ОДНА клетка-множитель (не больше одной)
+    RD_MULT_VALUES: [1, 5, 10, 20, 50],
+    RD_MULT_W: [40, 28, 18, 10, 4],   // чем крупнее множитель — тем реже
+    // 21 (блэкджек): бесконечная колода, карта берётся независимо; против дилера, дилер берёт до 17+
+    BJ_MIN_BET: 100,
+    BJ_MAX_BET: 10000000
   };
 
   GAME.cardLvl = (S, id) => (S.cards && S.cards[id]) || 0;
@@ -73,6 +90,15 @@
   GAME.tapPow = (S, friends) => 1 + (S.tapLvl || 0) + Math.min((friends || 0) * GAME.REF_TAP, GAME.REF_TAP_MAX);
   GAME.maxEn = S => 1000 + (S.enLvl || 0) * 500;
   GAME.regen = S => 3 + (S.regenLvl || 0);
+  // 21: ранг карты 1..13 (1=туз, 11=валет, 12=дама, 13=король); очки — как в обычном блэкджеке
+  GAME.bjLabel = r => (r === 1 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r));
+  GAME.bjTotal = cards => {
+    let total = 0, aces = 0;
+    for (const r of cards) { const v = r >= 10 ? 10 : r; total += v; if (r === 1) aces++; }
+    while (aces > 0 && total + 10 <= 21) { total += 10; aces--; }
+    return total;
+  };
+  GAME.bjIsBlackjack = cards => cards.length === 2 && GAME.bjTotal(cards) === 21;
   GAME.lvlIdx = total => { let i = 0; GAME.LEVELS.forEach((l, k) => { if (total >= l[1]) i = k; }); return i; };
   // сколько стоит перейти от уровней prev к уровням next
   GAME.spent = (prev, next) => {
@@ -87,7 +113,8 @@
   GAME.fresh = () => ({ coins: 0, total: 0, energy: 1000, tapLvl: 0, enLvl: 0, regenLvl: 0, cards: {},
     refills: 3, refDay: '', streak: 0, lastClaim: '', lastClaimAt: 0, games: { day: '', plays: {} }, saved: Date.now(),
     wheelAt: 0, cipherDay: '', comboDay: '', comboTryDay: '', comboTries: 0, wallet: '',
-    aviatorAmt: 0, aviatorCrash: 0, aviatorAt: 0, rdFreeSpins: 0, rdFreeStake: 0 });
+    aviatorAmt: 0, aviatorCrash: 0, aviatorAt: 0, rdFreeSpins: 0, rdFreeStake: 0,
+    bjAmt: 0, bjPlayer: [], bjDealer: [] });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = GAME;
   else root.GAME = GAME;

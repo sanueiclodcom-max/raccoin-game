@@ -201,6 +201,13 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 .rd-cell.mult{background:radial-gradient(circle,#4a1a6a,#1c0a2a);box-shadow:0 0 0 2px #b983ff inset;font-size:10.5px;font-weight:800;color:#e9c6ff}
 .rd-cell.spin{filter:blur(1px);transform:scaleY(.88)}
 .rd-cell.land{animation:slotland .25s ease-out}
+.bj-lbl{text-align:center;color:var(--mut);font-size:12px;margin:10px 0 8px}
+.bj-hand{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:70px}
+.bj-card{width:48px;height:68px;border-radius:8px;background:#fdeede;color:#1a0810;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;animation:slotland .25s ease-out}
+.bj-card.red{color:#c21f3b}
+.bj-card.back{background:#3c1622;border:1px dashed var(--line);color:var(--line)}
+.bj-res{text-align:center;font-weight:800;font-size:14px;min-height:18px;margin:10px 0 4px}
+.bj-actions{display:flex;gap:8px;margin:10px 0}
 .rd-calc{margin-top:8px;background:var(--card2);border-radius:10px;padding:7px 9px;font-size:11.5px;color:var(--sub);line-height:1.55}
 .rd-res{text-align:center;font-weight:800;font-size:14px;min-height:18px;margin-top:4px}
 .rd-fs{text-align:center;color:#8fd4a0;font-size:11.5px;min-height:14px}
@@ -392,7 +399,8 @@ function renderGames(){
         <button class="btn" id="aviatorGo">Играть</button></div>
       <div class="gtile" style="background:${grad.camnepad}"><span class="ge">🪨</span><b>Камнепад</b><small>В центр чаще, по краям — до ×10 · от ${fmt(G.CAMN_MIN_BET)} ${R}</small>
         <button class="btn" id="camnGo">Играть</button></div>
-      <div class="gtile soon" style="background:${grad.blackjack}"><span class="gbadge">скоро</span><span class="ge">🃏</span><b>21 (Блэкджек)</b><small>Набери 21 против дилера</small><button class="btn" disabled>Скоро</button></div>
+      <div class="gtile" style="background:${grad.blackjack}"><span class="ge">🃏</span><b>21 (Блэкджек)</b><small>Против дилера · от ${fmt(G.BJ_MIN_BET)} ${R}</small>
+        <button class="btn" id="bjGo">Играть</button></div>
       <div class="gtile soon" style="background:${grad.poker}"><span class="gbadge">скоро</span><span class="ge">♠️</span><b>Покер</b><small>Собери лучшую комбинацию</small><button class="btn" disabled>Скоро</button></div>
       <div class="gtile soon" style="background:${grad.battle}"><span class="gbadge">скоро</span><span class="ge">🚢</span><b>Морской бой</b><small>Потопи флот соперника</small><button class="btn" disabled>Скоро</button></div>
       <div class="gtile" style="background:${grad.raccoon}"><span class="ge">🦝</span><b>Енот</b><small>3 барабана, одна линия · от ${fmt(G.RACCOON_MIN_BET)} ${R}</small>
@@ -405,7 +413,7 @@ function renderGames(){
         <button class="btn ${cd?'done':''}" id="cipherGo" ${cd?'disabled':''}>${cd?'✓ Готово':'Разгадать'}</button></div>
     </div>`;
 }
-const WIN_KIND={wheel:'в колесе удачи',cipher:'в шифре дня',combo:'в комбо дня',roulette:'в рулетке',aviator:'в авиаторе',camnepad:'в камнепаде',raccoon:'в Еноте',raccoonDeluxe:'в Еноте Делюкс'};
+const WIN_KIND={wheel:'в колесе удачи',cipher:'в шифре дня',combo:'в комбо дня',roulette:'в рулетке',aviator:'в авиаторе',camnepad:'в камнепаде',raccoon:'в Еноте',raccoonDeluxe:'в Еноте Делюкс',blackjack:'в 21'};
 function renderWins(list){
   const el=$('winTrack');
   if(!list||!list.length){el.style.animation='none';el.innerHTML='<span>Пока нет свежих выигрышей — стань первым!</span>';return}
@@ -498,6 +506,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='camnGo')openCamnepad();
   if(t.id==='raccoonGo')openRaccoon();
   if(t.id==='rdGo')openRd();
+  if(t.id==='bjGo')openBlackjack();
 });
 $('claim').onclick=()=>{const since=Date.now()-(S.lastClaimAt||0);if(since<DAY_MS){renderTasks();return}if(since>2*DAY_MS)S.streak=0;S.streak++;
   const v=G.DAILY[Math.min(S.streak,G.DAILY.length)-1];earn(v);S.lastClaim=dkey();S.lastClaimAt=Date.now();claims.push({t:'daily',amt:v});
@@ -976,6 +985,105 @@ function openRd(){
     if(e.target.id==='rdMinus'&&(S.rdFreeSpins||0)<=0)setStake(stake-100);
     else if(e.target.id==='rdPlus'&&(S.rdFreeSpins||0)<=0)setStake(stake+100);
     else if(e.target.id==='rdGoBtn')go();
+  };
+}
+
+// ---------- 21 (блэкджек): раздача против дилера, бесконечная колода, добор дилера до 17+ ----------
+function bjSuit(rank,idx){const suits=['♠','♥','♦','♣'];return suits[(rank*7+idx*3)%4]}
+function bjCardHTML(rank,idx,hidden){
+  if(hidden)return '<div class="bj-card back">🂠</div>';
+  const s=bjSuit(rank,idx),red=(s==='♥'||s==='♦');
+  return `<div class="bj-card${red?' red':''}">${G.bjLabel(rank)}${s}</div>`;
+}
+function bjDrawLocal(){return 1+Math.floor(Math.random()*13)}
+function openBlackjack(){
+  gameStop=null;$('ovT').textContent='🃏 21';$('ov').classList.add('on');
+  let stake=100,active=false,player=[],dealerUp=0,dealer=[];
+  const chipCols=['#5e5e5e','#1a6fa8','#1a8a52','#993c1d','#7b1fa2'];
+  $('stage').innerHTML=`<div class="cn">
+    <p class="bj-lbl">Дилер</p>
+    <div class="bj-hand" id="bjDealer"></div>
+    <p class="bj-lbl" id="bjPlayerLbl">Твоя рука</p>
+    <div class="bj-hand" id="bjPlayer"></div>
+    <div class="bj-res" id="bjRes">Сделай ставку и жми «Раздать»</div>
+    <div class="bj-actions" id="bjActions" style="display:none">
+      <button class="btn wide" id="bjHit">Ещё карту</button>
+      <button class="btn ghost wide" id="bjStand">Хватит</button>
+    </div>
+    <div class="rl-stakebox" id="bjStakeRow"><div class="rl-stakebtn" id="bjMinus">−</div><div class="rl-stakeval" id="bjVal">${fmt(stake)} ${R}</div><div class="rl-stakebtn" id="bjPlus">+</div></div>
+    <div class="rl-chips" id="bjChips">${[100,500,1000,5000,25000].map((v,i)=>`<div class="rl-chip" data-chip="${v}" style="background:${chipCols[i]}">${fmt(v)}</div>`).join('')}</div>
+    <button class="btn wide" id="bjGoBtn">Раздать</button>
+  </div>`;
+  const setStake=v=>{if(active)return;stake=Math.max(G.BJ_MIN_BET,Math.min(G.BJ_MAX_BET,Math.round(v)));$('bjVal').textContent=fmt(stake)+' '+R};
+  const renderHands=done=>{
+    $('bjPlayer').innerHTML=player.map((r,i)=>bjCardHTML(r,i,false)).join('');
+    if(done)$('bjDealer').innerHTML=dealer.map((r,i)=>bjCardHTML(r,i,false)).join('');
+    else $('bjDealer').innerHTML=bjCardHTML(dealerUp,0,false)+bjCardHTML(0,0,true);
+    $('bjPlayerLbl').textContent='Твоя рука · '+G.bjTotal(player);
+  };
+  const setPlaying=p=>{active=p;$('bjActions').style.display=p?'flex':'none';$('bjStakeRow').style.display=p?'none':'flex';$('bjChips').style.display=p?'none':'flex';$('bjGoBtn').style.display=p?'none':'block'};
+  function finishMsg(result,net){
+    const txt={blackjack:'🎉 Блэкджек! Выплата 3 к 2',win:'✅ Победа',push:'🤝 Ничья — ставка возвращена',lose:'Дилер сильнее',bust:'💥 Перебор'}[result]||'';
+    $('bjRes').innerHTML=net>0?`${txt} — +${fmt(net)} ${R}`:(net===0?txt:`${txt} — −${fmt(stake)} ${R}`);
+  }
+  async function deal(){
+    if(stake>S.coins)return toast('Не хватает монет');
+    const btn=$('bjGoBtn');btn.disabled=true;btn.textContent='Раздаём…';
+    try{
+      if(ONLINE){await flush();const d=await api('bj-deal',{amount:stake});
+        if(!d.ok){btn.disabled=false;btn.textContent='Раздать';toast(d.error||'Не получилось');if(d.state)apply(d);return}
+        apply(d);player=d.player;
+        if(d.stage==='done'){dealer=d.dealer;renderHands(true);finishMsg(d.result,d.net);setPlaying(false);btn.disabled=false;btn.textContent='Раздать';haptic(d.net>0?'ok':d.net===0?'light':'err');render();return}
+        dealerUp=d.dealerUp;renderHands(false);$('bjRes').textContent='Твой ход';setPlaying(true);btn.disabled=false;btn.textContent='Раздать';haptic('light');render();
+      }else{
+        S.coins-=stake;save();
+        player=[bjDrawLocal(),bjDrawLocal()];const fullDealer=[bjDrawLocal(),bjDrawLocal()];
+        if(G.bjIsBlackjack(player)){
+          const dealerBJ=G.bjIsBlackjack(fullDealer),payout=dealerBJ?stake:Math.floor(stake*2.5),net=payout-stake;
+          S.coins+=payout;if(net>0)S.total+=net;save();
+          dealer=fullDealer;renderHands(true);finishMsg(dealerBJ?'push':'blackjack',net);setPlaying(false);btn.disabled=false;btn.textContent='Раздать';render();return;
+        }
+        dealer=fullDealer;dealerUp=dealer[0];renderHands(false);$('bjRes').textContent='Твой ход';setPlaying(true);btn.disabled=false;btn.textContent='Раздать';render();
+      }
+    }catch(e){btn.disabled=false;btn.textContent='Раздать';toast('Нет связи, попробуй позже')}
+  }
+  async function hit(){
+    try{
+      if(ONLINE){await flush();const d=await api('bj-hit',{});
+        if(!d.ok){toast(d.error||'Не получилось');if(d.state)apply(d);return}
+        apply(d);player=d.player;
+        if(d.stage==='done'){dealer=d.dealer;renderHands(true);finishMsg(d.result,d.net);setPlaying(false);haptic('err');render();return}
+        renderHands(false);$('bjRes').textContent='Твой ход';haptic('light');
+      }else{
+        player=player.concat([bjDrawLocal()]);
+        if(G.bjTotal(player)>21){renderHands(true);finishMsg('bust',-stake);setPlaying(false);haptic('err');return}
+        renderHands(false);$('bjRes').textContent='Твой ход';haptic('light');
+      }
+    }catch(e){toast('Нет связи, попробуй позже')}
+  }
+  async function stand(){
+    try{
+      if(ONLINE){await flush();const d=await api('bj-stand',{});
+        if(!d.ok){toast(d.error||'Не получилось');if(d.state)apply(d);return}
+        apply(d);player=d.player;dealer=d.dealer;renderHands(true);finishMsg(d.result,d.net);setPlaying(false);haptic(d.net>0?'ok':d.net===0?'light':'err');render();
+      }else{
+        let dl=dealer.slice();while(G.bjTotal(dl)<17)dl.push(bjDrawLocal());dealer=dl;
+        const pt=G.bjTotal(player),dt=G.bjTotal(dealer);
+        let result,payout;
+        if(dt>21||pt>dt){result='win';payout=stake*2}else if(pt===dt){result='push';payout=stake}else{result='lose';payout=0}
+        const net=payout-stake;
+        S.coins+=payout;if(net>0)S.total+=net;save();
+        renderHands(true);finishMsg(result,net);setPlaying(false);haptic(net>0?'ok':net===0?'light':'err');render();
+      }
+    }catch(e){toast('Нет связи, попробуй позже')}
+  }
+  $('stage').onclick=e=>{
+    const chip=e.target.closest('[data-chip]');if(chip&&!active){setStake(Number(chip.dataset.chip));haptic('light');return}
+    if(e.target.id==='bjMinus'&&!active)setStake(stake-100);
+    else if(e.target.id==='bjPlus'&&!active)setStake(stake+100);
+    else if(e.target.id==='bjGoBtn')deal();
+    else if(e.target.id==='bjHit')hit();
+    else if(e.target.id==='bjStand')stand();
   };
 }
 
