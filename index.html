@@ -656,12 +656,12 @@ document.addEventListener('click',async e=>{
     S.coins-=cost;if(!S.ward)S.ward={};S.ward[w[0]]=lv+1;if(!S.wear)S.wear={};if(!lv)S.wear[w[1]]=w[0];
     haptic('medium');toast(lv?w[3]+': уровень '+(lv+1):w[2]+' '+w[3]+' — твоя!');save();render()}
   if(t.dataset.xbuy){const w=G.wardItem(t.dataset.xbuy);
-    if(!ONLINE){toast('Покупки за звёзды откроются, как только кошелёк подключится к серверу');return}
+    if(!ONLINE){toast('Оплата звёздами скоро заработает: мы подключаем платежи Telegram. TON-кошелёк для неё не нужен');return}
     if((S.stars||0)<w[5]){haptic('err');toast('Не хватает '+fmt(w[5]-(S.stars||0))+' ⭐ — пополни баланс');go('wd');return}
     t.disabled=true;try{await flush();const d=await api('buy-exclusive',{item:w[0]});apply(d);shopAt=0;haptic('heavy');toast(w[2]+' '+w[3]+' — экземпляр №'+d.copy+' из '+fmt(d.of));render()}
     catch(err){toast(err.message||'Не получилось');t.disabled=false}}
   if(t.dataset.topup){const n=Number(t.dataset.topup);
-    if(!ONLINE||!window.Telegram||!Telegram.WebApp||!Telegram.WebApp.openInvoice){toast('Пополнение звёздами откроется, как только кошелёк подключится к серверу');return}
+    if(!ONLINE||!window.Telegram||!Telegram.WebApp||!Telegram.WebApp.openInvoice){toast('Оплата звёздами скоро заработает: мы подключаем платежи Telegram. TON-кошелёк для неё не нужен');return}
     t.disabled=true;
     try{await flush();const d=await api('topup-invoice',{stars:n});
       Telegram.WebApp.openInvoice(d.link,async st=>{t.disabled=false;
