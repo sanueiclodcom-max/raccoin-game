@@ -151,6 +151,9 @@
       ['rainbow', 'aura', '🌈', 'Радужное сияние', 'stars', 300, 0, 0, 300],
       ['starcrown', 'head', '🌟', 'Звёздный венец', 'stars', 500, 0, 0, 100]
     ],
+    // Поддержать игру звёздами: только значок в профиле, без монет и бонусов
+    SUPPORT_TIERS: [50, 100, 500, 1000],
+    SUPPORT_BADGES: [[1, '💛', 'Друг Raccoin'], [500, '💜', 'Меценат'], [2000, '💎', 'Покровитель']],
     COMMISSION_PCT: 1         // комиссия платформы: 1% от каждого подтверждённого платежа звёздами, учитывается отдельно
   };
 
@@ -231,11 +234,12 @@
   // сколько стоит перейти от уровней prev к уровням next
   // все траты монет между двумя состояниями: развитие + гардероб (сервер сверяет с балансом)
   GAME.spent = (prev, next) => GAME.devSpent(prev, next) + GAME.wardSpent(prev, next);
+  GAME.supportBadge = S => { let b = null; for (const x of GAME.SUPPORT_BADGES) if ((S.supporter || 0) >= x[0]) b = x; return b; };
   GAME.fresh = () => ({ coins: 0, total: 0, energy: 1000, tapLvl: 0, enLvl: 0, regenLvl: 0, cards: {},
     refills: 3, refDay: '', streak: 0, lastClaim: '', lastClaimAt: 0, games: { day: '', plays: {} }, saved: Date.now(),
     wheelAt: 0, cipherDay: '', comboDay: '', comboTryDay: '', comboTries: 0, wallet: '',
     aviatorAmt: 0, aviatorCrash: 0, aviatorAt: 0, rdFreeSpins: 0, rdFreeStake: 0,
-    bjAmt: 0, bjPlayer: [], bjDealer: [], ward: {}, wear: {} });
+    bjAmt: 0, bjPlayer: [], bjDealer: [], ward: {}, wear: {}, supporter: 0 });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = GAME;
   else root.GAME = GAME;
