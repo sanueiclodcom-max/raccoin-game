@@ -250,6 +250,28 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 .stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .ach{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ach>div{background:var(--card);border-radius:14px;padding:10px;font-size:12px;color:var(--mut);opacity:.55}.ach>div.ok{opacity:1;outline:1px solid var(--gold)}.ach b{display:block;color:var(--ink);font-size:13px;margin:2px 0}.ach i{font-style:normal;font-size:20px}.ach span{color:var(--gold)}
 .note{font-size:12px;color:var(--mut);text-align:center;margin:8px 0 0}
+/* кошелёк: премиальная карта */
+.pcard{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;margin:4px 0 6px;color:#f6e7c1;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,206,110,.28),transparent 55%),linear-gradient(135deg,#14110c 0%,#2a2014 45%,#0c0a07 100%);
+  box-shadow:0 0 0 1px rgba(255,210,120,.45),0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,235,180,.25)}
+.pcard:after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,240,200,.16) 50%,transparent 58%);animation:shine 5s ease-in-out infinite}
+@keyframes shine{0%{transform:translateX(-40%)}60%,100%{transform:translateX(40%)}}
+.pc-top{display:flex;justify-content:space-between;align-items:center}.pc-logo{font-weight:900;letter-spacing:.32em;font-size:13px;color:#e8c675}
+.pc-tier{font-size:11px;font-weight:800;letter-spacing:.12em;padding:4px 9px;border-radius:999px;background:rgba(255,215,130,.14);box-shadow:inset 0 0 0 1px rgba(255,215,130,.5)}
+.pc-lbl{margin-top:16px;font-size:12px;opacity:.7;letter-spacing:.06em;text-transform:uppercase}
+.pc-stars{display:flex;align-items:center;gap:8px;font-size:40px;font-weight:900;line-height:1.1;background:linear-gradient(180deg,#fff2c8,#e3b04f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pc-stars span{-webkit-text-fill-color:initial;font-size:30px;filter:drop-shadow(0 0 10px rgba(255,200,80,.7))}
+.pc-row{display:flex;justify-content:space-between;margin-top:14px;font-size:13px}.pc-row small{display:block;opacity:.6;font-size:11px}.pc-row b{display:flex;align-items:center;gap:4px;font-size:15px}
+.pc-chip{position:absolute;right:18px;top:52px;width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,#f5d58a,#b8862e);opacity:.85;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.topups{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.topups button{position:relative;border:0;border-radius:16px;padding:14px 6px 10px;color:var(--ink);cursor:pointer;
+  background:linear-gradient(160deg,#2a1f12,#17120c);box-shadow:inset 0 0 0 1px rgba(255,210,120,.35)}
+.topups button b{display:block;font-size:20px;color:#ffe2a0}.topups button small{display:block;font-size:11px;color:var(--mut);margin-top:2px}.topups button i{font-style:normal;display:block;font-size:11px;color:#7fe0a0;font-weight:800;margin-top:4px;min-height:14px}
+.topups button.hot{background:linear-gradient(160deg,#4a3312,#1c140b);box-shadow:inset 0 0 0 1.5px #f0c060,0 0 18px rgba(255,190,70,.25)}
+.topups .tag2{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:.06em;background:#f0c060;color:#2a1a05;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiers div{border-radius:14px;padding:10px 4px;text-align:center;background:var(--card);font-size:11px;color:var(--mut);opacity:.6}
+.tiers div b{display:block;font-size:20px}.tiers div span{display:block;color:var(--ink);font-weight:800;font-size:12px}.tiers div.ok{opacity:1}.tiers div.cur{box-shadow:inset 0 0 0 1.5px #f0c060;background:linear-gradient(160deg,#3a2a12,var(--card))}
+.xlist{display:grid;gap:8px}.xlist>div{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px;background:linear-gradient(160deg,#20305e,var(--card) 70%);box-shadow:inset 0 0 0 1px rgba(120,170,255,.5)}
+.xlist .xe{font-size:34px}.xlist .xi{flex:1}.xlist .xi b{display:block}.xlist .xi small{color:#9fc0ff;font-size:11px}.xlist .btn{padding:9px 12px;font-size:13px;white-space:nowrap}
 #tonBtn{display:flex;justify-content:center;margin-bottom:8px;min-height:44px}.wok{text-align:center;color:var(--ok);font-size:13px;margin-bottom:8px}
 </style>
 </head>
@@ -308,17 +330,26 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 
     <!-- ВЫВОД -->
     <section class="view" id="v-wd">
-      <h2>Кошелёк</h2><p class="sub">Монеты RACC — игровая валюта, у неё нет денежной стоимости</p>
-      <div class="hero" style="text-align:center"><p>Твой баланс</p><div class="big" style="justify-content:center;font-size:28px"><span class="coin">R</span><span class="num" id="wdBal">0</span></div>
-        <p style="margin-top:8px">Тратить монеты можно на прокачку, карточки и игры</p></div>
-      <div id="tonBtn"></div><div class="wok" id="walletOk" style="display:none">✓ TON-кошелёк подключён</div>
-        <div class="tonbox" id="tonInfo" style="display:none">Баланс кошелька<b id="tonBal">…</b><div class="tonaddr" id="tonAddr"></div></div>
-      <button class="btn wide ghost off" disabled>💸 Вывода монет нет</button>
-      <h3>Дорожная карта</h3>
-      <div class="item" style="outline:1px solid var(--gold)"><div class="ic">⛏️</div><div class="info"><b>Игровые монеты</b><small>Зарабатываются в игре</small></div></div>
-      <div class="item" style="outline:1px solid var(--gold)"><div class="ic">👛</div><div class="info"><b>Подключение кошельков</b><small>Доступно — подключи TON-кошелёк</small></div></div>
-      <div class="item"><div class="ic">🪙</div><div class="info"><b>Токен RACC</b><small>Решение о выпуске — только после юридической проверки. Обмен монет не обещан</small></div></div>
-          </section>
+      <div class="pcard" id="pcard">
+        <div class="pc-top"><span class="pc-logo">RACCOIN</span><span class="pc-tier" id="pcTier">MEMBER</span></div>
+        <div class="pc-lbl">Звёздный баланс</div>
+        <div class="pc-stars"><span>⭐</span><b class="num" id="pcStars">0</b></div>
+        <div class="pc-row"><div><small>Монеты игры</small><b><span class="coin sm">R</span> <span class="num" id="wdBal">0</span></b></div>
+          <div style="text-align:right"><small>Владелец</small><b id="pcName">Енот</b></div></div>
+        <div class="pc-chip"></div>
+      </div>
+      <h3>Пополнить баланс</h3>
+      <div class="topups" id="topups"></div>
+      <p class="note">Звёзды покупаются прямо в Telegram — картой, Apple Pay или Google Pay. Баланс тратится на эксклюзивы для енота; в монеты не превращается и не выводится.</p>
+      <h3>Уровень кошелька</h3>
+      <div class="tiers" id="tiers"></div>
+      <h3>Эксклюзивы за ⭐</h3>
+      <div class="xlist" id="xlist"></div>
+      <h3>TON-кошелёк</h3>
+      <div class="hero" style="text-align:center"><div id="tonBtn"></div><div class="wok" id="walletOk" style="display:none">✓ TON-кошелёк подключён</div>
+        <div class="tonbox" id="tonInfo" style="display:none">Баланс кошелька<b id="tonBal">…</b><div class="tonaddr" id="tonAddr"></div></div></div>
+      <p class="note">Монеты RACC — игровая валюта без денежной стоимости. Решение о токене — только после юридической проверки.</p>
+    </section>
     <!-- ГАРДЕРОБ: одежда енота за игровые монеты -->
     <section class="view" id="v-ward">
       <h2>Гардероб</h2><p class="sub">Одевай енота. Простые вещи прокачиваются, редкие открываются со статусом — всё за монеты. Эксклюзивы — за звёзды Telegram, тиражом</p>
@@ -338,10 +369,6 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
       </div>
       <p class="note">Опыт растёт, когда ты вкладываешь монеты в прокачку и карточки, и за достижения. Выигрыши в играх опыт не дают.</p>
       <button class="btn wide ghost" data-go="ward" style="margin-top:10px">👔 Гардероб енота</button>
-      <h3>Поддержать Raccoin</h3>
-      <div class="hero" id="supBox"><p>Нравится игра? Поддержи её звёздами Telegram — получишь значок в профиле. Монет и бонусов поддержка не даёт.</p>
-        <div id="supBadge" class="note" style="margin:6px 0"></div>
-        <div class="stat3" style="grid-template-columns:repeat(4,1fr)" id="supTiers"></div></div>
       <h3>Бонусы статуса</h3><div class="item" style="display:block" id="stPerks"></div>
       <div class="item"><div class="ic">⭐</div><div class="info"><b>Ускорить статус</b><small>Покупка за Telegram Stars появится вместе с магазином</small></div><button class="btn ghost off" disabled>Скоро</button></div>
       <h3>Статистика</h3><div class="stat3" id="stStats"></div>
@@ -367,7 +394,7 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 <div class="shbg" id="shbg"><div class="sheet" id="sheet"></div></div>
 <div class="ov" id="ov"><div class="ovh"><span id="ovT"></span><span class="ov-bal" id="ovBal"><span class="coin sm">R</span><span id="ovBalVal">0</span></span><button id="ovX">Закрыть</button></div><div id="stage"></div></div>
 
-<script src="game-data.js?v=11"></script>
+<script src="game-data.js?v=12"></script>
 <script src="raccoon.js?v=1"></script>
 <script>
 {
@@ -558,12 +585,19 @@ function renderMe(){
   $('stStats').innerHTML=[['Заработано',fmt(S.total)],['В час',fmt(G.pph(S))],['За тап','+'+tapPow()],['Энергия',fmt(G.maxEn(S))],['Карточки',cards+' ур.'],['Серия дней',S.streak||0]].map(a=>`<div class="pill">${a[0]}<b class="num">${a[1]}</b></div>`).join('');
   const done=G.achDone(S);$('achCount').textContent=done.length+'/'+G.ACHIEVEMENTS.length;
   $('achList').innerHTML=G.ACHIEVEMENTS.map(a=>`<div class="${done.includes(a[0])?'ok':''}"><i>${a[1]}</i><b>${esc(a[2])}</b>${esc(a[3])}<br><span>+${fmt(a[4])} опыта</span></div>`).join('');
-  const sb=G.supportBadge(S);$('supBadge').innerHTML=sb?`<b style="color:var(--gold)">${sb[1]} ${esc(sb[2])}</b> · ты поддержал игру на ${fmt(S.supporter)} ⭐`:'';
-  $('stName').textContent=st[0]+(sb?' '+sb[1]:'');
-  $('supTiers').innerHTML=G.SUPPORT_TIERS.map(n=>`<button class="btn" data-support="${n}">⭐ ${fmt(n)}</button>`).join('');
+  const sb=G.supportBadge(S);$('stName').textContent=st[0]+(sb?' '+sb[1]:'');
   renderFriends();
 }
-function renderWallet(){$('walletOk').style.display=S.wallet?'':'none';$('tonInfo').style.display=S.wallet?'':'none';
+function renderWallet(){
+  const sb=G.supportBadge(S);$('pcTier').textContent=sb?sb[1]+' '+sb[2].toUpperCase():'MEMBER';$('pcStars').textContent=fmt(S.stars||0);$('wdBal').textContent=fmt(S.coins);
+  $('pcName').textContent=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user&&Telegram.WebApp.initDataUnsafe.user.first_name)||'Енот';
+  $('topups').innerHTML=G.TOPUP_TIERS.map(([n,b],i)=>`<button data-topup="${n}" class="${n===500||n===2500?'hot':''}">${n===500?'<span class="tag2">ПОПУЛЯРНО</span>':n===2500?'<span class="tag2">ВЫГОДНО</span>':''}<b>⭐ ${fmt(n+b)}</b><small>за ${fmt(n)} ⭐</small><i>${b?'+'+fmt(b)+' бонус':''}</i></button>`).join('');
+  const tot=S.supporter||0;$('tiers').innerHTML=G.SUPPORT_BADGES.map(x=>`<div class="${tot>=x[0]?'ok':''} ${sb&&sb[0]===x[0]?'cur':''}"><b>${x[1]}</b><span>${esc(x[2])}</span>от ${fmt(x[0])} ⭐</div>`).join('');
+  $('xlist').innerHTML=G.WARDROBE.filter(w=>w[4]==='stars').map(w=>{const own=G.wardLvl(S,w[0]),ed=shopEd&&shopEd[w[0]],left=ed?ed.left:null;
+    return `<div><span class="xe">${w[2]}</span><div class="xi"><b>${esc(w[3])}</b><small>Тираж ${fmt(w[8])}${ed?' · осталось '+fmt(left):''}</small></div>`+
+      (own?`<button class="btn ghost off" disabled>✓ Твоё</button>`:left===0?`<button class="btn ghost off" disabled>Распродано</button>`:`<button class="btn" data-xbuy="${w[0]}">⭐ ${fmt(w[5])}</button>`)+'</div>'}).join('');
+  loadShop();
+  $('walletOk').style.display=S.wallet?'':'none';$('tonInfo').style.display=S.wallet?'':'none';
   if(S.wallet){$('tonAddr').textContent=friendlyAddr(S.wallet);loadTonBalance()}}
 let tonBalAt=0,tonBalFor='';
 function friendlyAddr(a){try{return window.TON_CONNECT_UI&&TON_CONNECT_UI.toUserFriendlyAddress?TON_CONNECT_UI.toUserFriendlyAddress(a,false):a}catch(e){return a}}
@@ -577,7 +611,7 @@ function dressHTML(st,uid){const w=st.wear||{},on={};
   const a=on.aura?G.wardItem(on.aura):null;
   return (a?`<i class="aura ${a[0]}"><b>${a[2]}</b><b>${a[2]}</b><b>${a[2]}</b></i>`:'')+(window.raccoonSVG?raccoonSVG(on,uid):'<span style="font-size:120px">🦝</span>')}
 let shopEd=null,shopAt=0;
-async function loadShop(){if(!ONLINE||Date.now()-shopAt<30000)return;shopAt=Date.now();try{shopEd=(await api('shop')).editions;if(view==='ward')renderWard()}catch(e){shopAt=0}}
+async function loadShop(){if(!ONLINE||Date.now()-shopAt<30000)return;shopAt=Date.now();try{shopEd=(await api('shop')).editions;if(view==='ward')renderWard();if(view==='wd')renderWallet()}catch(e){shopAt=0}}
 let dressKey='';function renderDress(){const k=JSON.stringify(S.wear||{})+JSON.stringify(S.ward||{});if(k!==dressKey||!$('dressTap').firstChild){dressKey=k;$('dressTap').innerHTML=dressHTML(S,'t');$('dressWard').innerHTML=dressHTML(S,'w')}}
 function renderWard(){renderDress();loadShop();$('wearPct').textContent='+'+G.wearPct(S)+'%';const si=G.statusIdx(S);
   $('wardList').innerHTML=G.WARD_SLOTS.map(([slot,name])=>`<div class="wd-slot">${name}</div><div class="ward">`+G.WARDROBE.filter(w=>w[1]===slot).map(w=>{
@@ -585,7 +619,7 @@ function renderWard(){renderDress();loadShop();$('wearPct').textContent='+'+G.we
     const ed=star&&shopEd&&shopEd[w[0]],left=ed?ed.left:null;
     const bonus=star?`<span class="ed">Тираж ${fmt(w[8])}${ed?' · осталось '+fmt(left):''}</span><br>Только внешний вид`:rare?'+'+w[7]+'% к доходу':(lv?'+'+lv+'% к доходу · ур. '+lv+'/'+max:'+1% за уровень, до '+max);
     let act='';
-    if(!lv&&star)act=left===0?`<button class="btn ghost off" disabled>Распродано</button>`:`<button class="btn" data-wstar="${w[0]}">⭐ ${fmt(w[5])}</button>`;
+    if(!lv&&star)act=left===0?`<button class="btn ghost off" disabled>Распродано</button>`:`<button class="btn" data-xbuy="${w[0]}">⭐ ${fmt(w[5])}</button>`;
     else if(!lv)act=locked?`<button class="btn ghost off" disabled>🔒 Статус «${esc(G.STATUSES[w[6]][0])}»</button>`:`<button class="btn" data-wbuy="${w[0]}">${R} ${fmt(G.wardCost(w,0))}</button>`;
     else act=`<div class="row2"><button class="btn ${worn?'ghost':''}" data-wwear="${w[0]}">${worn?'Снять':'Надеть'}</button>`+(lv<max?`<button class="btn" data-wbuy="${w[0]}" title="Улучшить">⬆ ${fmt(G.wardCost(w,lv))}</button>`:'')+'</div>';
     return `<div class="${star?'stars':rare?'rare':''} ${worn?'worn':''}"><span class="tag">${star?'⭐ Эксклюзив':rare?'Редкая':'Простая'}</span><div class="w-em">${w[2]}</div><b>${esc(w[3])}</b><small>${bonus}</small>${act}</div>`}).join('')+'</div>').join('')}
@@ -621,22 +655,17 @@ document.addEventListener('click',async e=>{
     if(S.coins<cost){haptic('err');toast('Не хватает монет');return}
     S.coins-=cost;if(!S.ward)S.ward={};S.ward[w[0]]=lv+1;if(!S.wear)S.wear={};if(!lv)S.wear[w[1]]=w[0];
     haptic('medium');toast(lv?w[3]+': уровень '+(lv+1):w[2]+' '+w[3]+' — твоя!');save();render()}
-  if(t.dataset.wstar){const w=G.wardItem(t.dataset.wstar);
-    if(!ONLINE||!window.Telegram||!Telegram.WebApp||!Telegram.WebApp.openInvoice){toast('Покупка за звёзды работает в игре внутри Telegram, когда сервер подключён');return}
+  if(t.dataset.xbuy){const w=G.wardItem(t.dataset.xbuy);
+    if(!ONLINE){toast('Покупки за звёзды откроются, как только кошелёк подключится к серверу');return}
+    if((S.stars||0)<w[5]){haptic('err');toast('Не хватает '+fmt(w[5]-(S.stars||0))+' ⭐ — пополни баланс');go('wd');return}
+    t.disabled=true;try{await flush();const d=await api('buy-exclusive',{item:w[0]});apply(d);shopAt=0;haptic('heavy');toast(w[2]+' '+w[3]+' — экземпляр №'+d.copy+' из '+fmt(d.of));render()}
+    catch(err){toast(err.message||'Не получилось');t.disabled=false}}
+  if(t.dataset.topup){const n=Number(t.dataset.topup);
+    if(!ONLINE||!window.Telegram||!Telegram.WebApp||!Telegram.WebApp.openInvoice){toast('Пополнение звёздами откроется, как только кошелёк подключится к серверу');return}
     t.disabled=true;
-    try{await flush();const d=await api('stars-invoice',{item:w[0]});
-      Telegram.WebApp.openInvoice(d.link,async st=>{
-        if(st==='paid'){haptic('heavy');toast('⭐ Оплачено! '+w[3]+' уже на еноте');
-          for(let i=0;i<5;i++){await new Promise(r=>setTimeout(r,1200));try{const g=await api('state');apply(g);if(G.wardLvl(S,w[0]))break}catch(e){}}
-          shopAt=0;render()}
-        else if(st==='failed')toast('Оплата не прошла');t.disabled=false})}
-    catch(err){toast(err.message||'Не получилось открыть оплату');t.disabled=false}}
-  if(t.dataset.support){const n=Number(t.dataset.support);
-    if(!ONLINE||!window.Telegram||!Telegram.WebApp||!Telegram.WebApp.openInvoice){toast('Поддержка звёздами работает в игре внутри Telegram, когда сервер подключён');return}
-    t.disabled=true;
-    try{await flush();const d=await api('support-invoice',{stars:n});
+    try{await flush();const d=await api('topup-invoice',{stars:n});
       Telegram.WebApp.openInvoice(d.link,async st=>{t.disabled=false;
-        if(st==='paid'){haptic('heavy');toast('💛 Спасибо за поддержку!');for(let i=0;i<5;i++){await new Promise(r=>setTimeout(r,1200));try{const g=await api('state');apply(g);if(S.supporter)break}catch(e){}}render()}
+        if(st==='paid'){haptic('heavy');toast('⭐ Оплачено! Зачисляем на баланс…');const was=S.stars||0;for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,1200));try{const g=await api('state');apply(g);if((S.stars||0)>was)break}catch(e){}}render()}
         else if(st==='failed')toast('Оплата не прошла')})}
     catch(err){toast(err.message||'Не получилось открыть оплату');t.disabled=false}}
   if(t.dataset.wwear){const w=G.wardItem(t.dataset.wwear);if(!S.wear)S.wear={};

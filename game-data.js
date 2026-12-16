@@ -151,9 +151,11 @@
       ['rainbow', 'aura', '🌈', 'Радужное сияние', 'stars', 300, 0, 0, 300],
       ['starcrown', 'head', '🌟', 'Звёздный венец', 'stars', 500, 0, 0, 100]
     ],
-    // Поддержать игру звёздами: только значок в профиле, без монет и бонусов
-    SUPPORT_TIERS: [50, 100, 500, 1000],
-    SUPPORT_BADGES: [[1, '💛', 'Друг Raccoin'], [500, '💜', 'Меценат'], [2000, '💎', 'Покровитель']],
+    // Пополнение звёздного баланса в кошельке: [звёзд оплачено, бонусных звёзд].
+    // Звёзды тратятся только на эксклюзивы енота — в монеты не превращаются и не выводятся.
+    TOPUP_TIERS: [[50, 0], [100, 0], [250, 10], [500, 30], [1000, 80], [2500, 250]],
+    // Премиум-уровень кошелька по сумме всех пополнений
+    SUPPORT_BADGES: [[1, '🤍', 'Raccoin Club'], [250, '🥈', 'Silver'], [1000, '🥇', 'Gold'], [5000, '🖤', 'Black']],
     COMMISSION_PCT: 1         // комиссия платформы: 1% от каждого подтверждённого платежа звёздами, учитывается отдельно
   };
 
@@ -239,7 +241,7 @@
     refills: 3, refDay: '', streak: 0, lastClaim: '', lastClaimAt: 0, games: { day: '', plays: {} }, saved: Date.now(),
     wheelAt: 0, cipherDay: '', comboDay: '', comboTryDay: '', comboTries: 0, wallet: '',
     aviatorAmt: 0, aviatorCrash: 0, aviatorAt: 0, rdFreeSpins: 0, rdFreeStake: 0,
-    bjAmt: 0, bjPlayer: [], bjDealer: [], ward: {}, wear: {}, supporter: 0 });
+    bjAmt: 0, bjPlayer: [], bjDealer: [], ward: {}, wear: {}, supporter: 0, stars: 0 });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = GAME;
   else root.GAME = GAME;
