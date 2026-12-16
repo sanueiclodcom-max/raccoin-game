@@ -111,25 +111,47 @@
       ['pph1k', '💰', 'Свой доход', '1 000 монет в час без бонусов статуса', 50],
       ['pph100k', '🏦', 'Магнат', '100 000 монет в час без бонусов статуса', 10000]
     ],
-    // Гардероб енота. Всё покупается только за игровые монеты.
-    // Слоты: голова, глаза, шея, в лапе, сияние. Надеть можно по одной вещи на слот.
-    WARD_SLOTS: [['head', 'Голова'], ['eyes', 'Глаза'], ['neck', 'Шея'], ['hand', 'В лапе'], ['aura', 'Сияние']],
+    // Гардероб енота. Простые и редкие вещи — за игровые монеты; эксклюзивы — за Telegram Stars.
+    // Слоты: одежда, голова, глаза, шея, в лапе, сияние. Надеть можно по одной вещи на слот.
+    WARD_SLOTS: [['body', 'Одежда'], ['head', 'Голова'], ['eyes', 'Глаза'], ['neck', 'Шея'], ['hand', 'В лапе'], ['aura', 'Сияние']],
     WARD_MAX_LVL: 5,          // простую одежду можно прокачать до 5-го уровня: +1% к доходу в час за уровень
-    // id, слот, значок, название, редкость (simple | rare), цена, нужен статус (номер в STATUSES), бонус редкой вещи % к доходу
+    // id, слот, значок, название, тип (simple | rare | stars), цена (монеты; для stars — звёзды),
+    // нужен статус (номер в STATUSES), бонус редкой вещи % к доходу, тираж (только для stars)
+    // Эксклюзивы за звёзды — только внешний вид: монет и бонусов к доходу не дают.
     WARDROBE: [
+      ['tee', 'body', '👕', 'Футболка', 'simple', 2500, 0, 0],
+      ['tank', 'body', '🎽', 'Спортивная майка', 'simple', 5000, 0, 0],
+      ['vest', 'body', '🦺', 'Рабочий жилет', 'simple', 7000, 0, 0],
+      ['labcoat', 'body', '🥼', 'Халат учёного', 'simple', 9000, 0, 0],
+      ['coat', 'body', '🧥', 'Пальто', 'simple', 20000, 0, 0],
       ['cap', 'head', '🧢', 'Кепка', 'simple', 2000, 0, 0],
+      ['sunhat', 'head', '👒', 'Шляпа', 'simple', 6000, 0, 0],
+      ['helmet', 'head', '⛑️', 'Каска', 'simple', 10000, 0, 0],
       ['tophat', 'head', '🎩', 'Цилиндр', 'simple', 15000, 0, 0],
       ['glasses', 'eyes', '👓', 'Очки', 'simple', 3000, 0, 0],
       ['shades', 'eyes', '🕶️', 'Тёмные очки', 'simple', 12000, 0, 0],
+      ['goggles', 'eyes', '🥽', 'Очки-маска', 'simple', 18000, 0, 0],
+      ['bow', 'neck', '🎀', 'Бант', 'simple', 3500, 0, 0],
       ['scarf', 'neck', '🧣', 'Шарф', 'simple', 4000, 0, 0],
       ['tie', 'neck', '👔', 'Галстук', 'simple', 6000, 0, 0],
+      ['coffee', 'hand', '☕', 'Кофе', 'simple', 1500, 0, 0],
+      ['umbrella', 'hand', '🌂', 'Зонт', 'simple', 5000, 0, 0],
       ['bag', 'hand', '💼', 'Портфель', 'simple', 8000, 0, 0],
+      ['phone', 'hand', '📱', 'Смартфон', 'simple', 12000, 0, 0],
+      ['guitar', 'hand', '🎸', 'Гитара', 'simple', 25000, 0, 0],
+      ['kimono', 'body', '🥋', 'Кимоно мастера', 'rare', 800000, 3, 6],
       ['grad', 'head', '🎓', 'Шапка магистра', 'rare', 1000000, 2, 8],
       ['medal', 'neck', '🏅', 'Медаль лидера', 'rare', 3000000, 5, 10],
       ['crown', 'head', '👑', 'Корона', 'rare', 5000000, 4, 12],
       ['diamond', 'hand', '💎', 'Бриллиант', 'rare', 20000000, 6, 15],
-      ['halo', 'aura', '✨', 'Золотое сияние', 'rare', 50000000, 7, 20]
-    ]
+      ['halo', 'aura', '✨', 'Золотое сияние', 'rare', 50000000, 7, 20],
+      ['rocket', 'hand', '🚀', 'Личная ракета', 'stars', 100, 0, 0, 1000],
+      ['trophy', 'hand', '🏆', 'Кубок чемпиона', 'stars', 150, 0, 0, 500],
+      ['fire', 'aura', '🔥', 'Огненная аура', 'stars', 200, 0, 0, 500],
+      ['rainbow', 'aura', '🌈', 'Радужное сияние', 'stars', 300, 0, 0, 300],
+      ['starcrown', 'head', '🌟', 'Звёздный венец', 'stars', 500, 0, 0, 100]
+    ],
+    COMMISSION_PCT: 1         // комиссия платформы: 1% от каждого подтверждённого платежа звёздами, учитывается отдельно
   };
 
   GAME.cardLvl = (S, id) => (S.cards && S.cards[id]) || 0;
@@ -165,13 +187,13 @@
   // --- гардероб: S.ward = { id: уровень }, S.wear = { слот: id }
   GAME.wardItem = id => GAME.WARDROBE.find(w => w[0] === id);
   GAME.wardLvl = (S, id) => (S.ward && S.ward[id]) || 0;
-  GAME.wardMax = w => (w[4] === 'rare' ? 1 : GAME.WARD_MAX_LVL);
+  GAME.wardMax = w => (w[4] === 'simple' ? GAME.WARD_MAX_LVL : 1);
   GAME.wardCost = (w, lvl) => Math.round(w[5] * Math.pow(2.2, lvl)); // цена покупки (lvl=0) или улучшения до lvl+1
-  GAME.wardBonus = (S, id) => { const w = GAME.wardItem(id), l = GAME.wardLvl(S, id); return !w || !l ? 0 : (w[4] === 'rare' ? w[7] : l); };
+  GAME.wardBonus = (S, id) => { const w = GAME.wardItem(id), l = GAME.wardLvl(S, id); return !w || !l ? 0 : (w[4] === 'simple' ? l : w[7]); };
   GAME.wearPct = S => GAME.WARD_SLOTS.reduce((s, sl) => s + GAME.wardBonus(S, S.wear && S.wear[sl[0]]), 0);
   GAME.wardSpent = (prev, next) => {
     let s = 0;
-    for (const w of GAME.WARDROBE) for (let l = GAME.wardLvl(prev, w[0]); l < GAME.wardLvl(next, w[0]); l++) s += GAME.wardCost(w, l);
+    for (const w of GAME.WARDROBE) if (w[4] !== 'stars') for (let l = GAME.wardLvl(prev, w[0]); l < GAME.wardLvl(next, w[0]); l++) s += GAME.wardCost(w, l);
     return s;
   };
   // вложения в развитие (прокачка и карточки) — из них считается опыт
