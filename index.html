@@ -40,20 +40,19 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:600}
 
 /* тап */
 .tapz{display:grid;place-items:center;padding:16px 0 8px}
-.rac{width:min(72vw,290px);aspect-ratio:1;border-radius:50%;touch-action:none;display:grid;place-items:center;transition:transform .08s;
-  background:radial-gradient(circle at 50% 38%,#5a2030 0%,#2e0f1a 60%,#180810 100%);
-  box-shadow:0 0 0 8px #3a0f1d,0 0 0 11px var(--gold),0 0 50px rgba(255,46,94,.35),0 0 90px rgba(255,180,60,.25),inset 0 -10px 30px rgba(0,0,0,.55)}
-.rac span{font-size:min(38vw,150px);line-height:1;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+.rac{width:min(66vw,260px);aspect-ratio:3/4;touch-action:none;position:relative;transition:transform .08s;cursor:pointer;
+  background:radial-gradient(ellipse 60% 14% at 50% 96%,rgba(255,190,80,.35),transparent 70%),radial-gradient(ellipse 70% 55% at 50% 52%,rgba(255,46,94,.22),transparent 70%)}
+.rac .raccoon{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.rac .torso{transform-box:fill-box;transform-origin:50% 60%}.rac.squish .torso{animation:sq .18s ease-out}
+@keyframes sq{40%{transform:scale(1.05,.93)}100%{transform:none}}
 .rac.tired{filter:grayscale(.7) brightness(.7)}
-/* енот в одежде: слои поверх эмодзи */
-.rac{position:relative;--s:min(38vw,150px)}.dress{position:absolute;inset:0;pointer-events:none}
-.dress i{position:absolute;transform:translate(-50%,-50%);font-style:normal;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
-.dress .head{left:50%;top:24%;font-size:calc(var(--s)*.52)}.dress .eyes{left:50%;top:51%;font-size:calc(var(--s)*.5)}
-.dress .body{left:50%;top:88%;font-size:calc(var(--s)*.62)}.dress .neck{left:50%;top:79%;font-size:calc(var(--s)*.38)}.dress .hand{left:79%;top:71%;font-size:calc(var(--s)*.36);transform:translate(-50%,-50%) rotate(-12deg)}
-.dress .aura{left:50%;top:50%;font-size:calc(var(--s)*.3);width:118%;height:118%;border-radius:50%;box-shadow:0 0 calc(var(--s)*.25) rgba(255,205,90,.75),inset 0 0 calc(var(--s)*.15) rgba(255,205,90,.35);filter:none}
+/* енот в одежде: рисунок raccoon.js, сияние — позади */
+.dress{position:absolute;inset:0;pointer-events:none}
+.dress .aura{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96%;height:88%;border-radius:50%;font-style:normal;font-size:calc(var(--s)*.3);box-shadow:0 0 calc(var(--s)*.25) rgba(255,205,90,.75),inset 0 0 calc(var(--s)*.15) rgba(255,205,90,.35)}
+.rac{--s:min(38vw,150px)}
 .dress .aura.fire{box-shadow:0 0 calc(var(--s)*.3) rgba(255,110,30,.85),inset 0 0 calc(var(--s)*.18) rgba(255,90,20,.45)}.dress .aura.rainbow{box-shadow:0 0 calc(var(--s)*.12) 2px rgba(255,60,60,.6),0 0 calc(var(--s)*.22) 4px rgba(255,200,40,.5),0 0 calc(var(--s)*.32) 6px rgba(60,200,120,.45),0 0 calc(var(--s)*.42) 8px rgba(80,120,255,.45)}
 .dress .aura b{position:absolute;font-weight:400}.dress .aura b:nth-child(1){left:8%;top:14%}.dress .aura b:nth-child(2){right:6%;top:22%}.dress .aura b:nth-child(3){left:14%;bottom:10%}
-.rac.mini{width:150px;margin:0 auto;--s:78px;cursor:default}.rac.mini>span{font-size:var(--s)}
+.rac.mini{width:150px;margin:0 auto;--s:78px;cursor:default}
 .wardbtn{display:block;margin:-2px auto 10px;background:var(--card2);color:var(--ink);border:0;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
 .wd-slot{font-size:12px;color:var(--mut);margin:14px 2px 6px;text-transform:uppercase;letter-spacing:.06em}
 .ward{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ward>div{background:var(--card);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
@@ -271,7 +270,7 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
   <main>
     <!-- ТАП -->
     <section class="view" id="v-tap">
-      <div class="tapz"><div class="rac" id="coin"><span>🦝</span><div class="dress" id="dressTap"></div></div></div>
+      <div class="tapz"><div class="rac" id="coin"><div class="dress" id="dressTap"></div></div></div>
       <button class="wardbtn" data-go="ward">👔 Гардероб енота</button>
       <div class="en"><span>⚡</span><div class="bar"><i id="enBar" style="width:100%"></i></div><b class="num" id="enTxt">0 / 0</b></div>
       <div class="stats">
@@ -323,7 +322,7 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
     <!-- ГАРДЕРОБ: одежда енота за игровые монеты -->
     <section class="view" id="v-ward">
       <h2>Гардероб</h2><p class="sub">Одевай енота. Простые вещи прокачиваются, редкие открываются со статусом — всё за монеты. Эксклюзивы — за звёзды Telegram, тиражом</p>
-      <div class="hero" style="text-align:center"><div class="rac mini"><span>🦝</span><div class="dress" id="dressWard"></div></div>
+      <div class="hero" style="text-align:center"><div class="rac mini"><div class="dress" id="dressWard"></div></div>
         <p style="margin-top:8px">Бонус одежды к доходу: <b id="wearPct" style="color:var(--ok)">+0%</b></p></div>
       <div id="wardList"></div>
     </section>
@@ -364,7 +363,8 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 <div class="shbg" id="shbg"><div class="sheet" id="sheet"></div></div>
 <div class="ov" id="ov"><div class="ovh"><span id="ovT"></span><span class="ov-bal" id="ovBal"><span class="coin sm">R</span><span id="ovBalVal">0</span></span><button id="ovX">Закрыть</button></div><div id="stage"></div></div>
 
-<script src="game-data.js?v=9"></script>
+<script src="game-data.js?v=10"></script>
+<script src="raccoon.js?v=1"></script>
 <script>
 {
 const G=window.GAME, TG=window.Telegram&&Telegram.WebApp, INIT=TG&&TG.initData||'';
@@ -565,13 +565,13 @@ async function loadTonBalance(){const a=S.wallet;if(!a||(tonBalFor===a&&Date.now
     if(j.ok){const ton=Number(j.result)/1e9;$('tonBal').textContent=ton.toLocaleString('ru-RU',{maximumFractionDigits:ton<1?4:2})+' TON'}else throw 0}
   catch(e){$('tonBal').textContent='—';tonBalAt=0}}
 const DRESS_ORDER=['aura','body','neck','head','eyes','hand'];
-function dressHTML(st){const w=st.wear||{},it=id=>G.wardItem(id);let h='';
-  for(const slot of DRESS_ORDER){const x=it(w[slot]);if(!x||!G.wardLvl(st,x[0]))continue;
-    h+=slot==='aura'?`<i class="aura ${x[0]}"><b>${x[2]}</b><b>${x[2]}</b><b>${x[2]}</b></i>`:`<i class="${slot}">${x[2]}</i>`}
-  return h}
+function dressHTML(st,uid){const w=st.wear||{},on={};
+  for(const slot of DRESS_ORDER){const x=G.wardItem(w[slot]);if(x&&G.wardLvl(st,x[0]))on[slot]=x[0]}
+  const a=on.aura?G.wardItem(on.aura):null;
+  return (a?`<i class="aura ${a[0]}"><b>${a[2]}</b><b>${a[2]}</b><b>${a[2]}</b></i>`:'')+(window.raccoonSVG?raccoonSVG(on,uid):'<span style="font-size:120px">🦝</span>')}
 let shopEd=null,shopAt=0;
 async function loadShop(){if(!ONLINE||Date.now()-shopAt<30000)return;shopAt=Date.now();try{shopEd=(await api('shop')).editions;if(view==='ward')renderWard()}catch(e){shopAt=0}}
-function renderDress(){const h=dressHTML(S);if($('dressTap').innerHTML!==h)$('dressTap').innerHTML=h;if(view==='ward'&&$('dressWard').innerHTML!==h)$('dressWard').innerHTML=h}
+let dressKey='';function renderDress(){const k=JSON.stringify(S.wear||{})+JSON.stringify(S.ward||{});if(k!==dressKey||!$('dressTap').firstChild){dressKey=k;$('dressTap').innerHTML=dressHTML(S,'t');$('dressWard').innerHTML=dressHTML(S,'w')}}
 function renderWard(){renderDress();loadShop();$('wearPct').textContent='+'+G.wearPct(S)+'%';const si=G.statusIdx(S);
   $('wardList').innerHTML=G.WARD_SLOTS.map(([slot,name])=>`<div class="wd-slot">${name}</div><div class="ward">`+G.WARDROBE.filter(w=>w[1]===slot).map(w=>{
     const lv=G.wardLvl(S,w[0]),max=G.wardMax(w),rare=w[4]==='rare',star=w[4]==='stars',worn=S.wear&&S.wear[slot]===w[0],locked=rare&&si<w[6];
@@ -661,7 +661,8 @@ coin.addEventListener('pointerdown',e=>{
   if(S.energy<p){haptic('err');toast('Нет энергии: подожди или возьми буст');return}
   S.energy-=p;earn(p);haptic('light');if(!ONLINE&&++tapsSince%25===0)save();
   const r=coin.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;
-  coin.style.transform=`perspective(600px) rotateX(${-dy*18}deg) rotateY(${dx*18}deg) scale(.97)`;setTimeout(()=>coin.style.transform='',90);
+  coin.style.transform=`perspective(600px) rotateX(${-dy*10}deg) rotateY(${dx*10}deg) scale(.985)`;setTimeout(()=>coin.style.transform='',90);
+  coin.classList.remove('squish');void coin.offsetWidth;coin.classList.add('squish');
   const f=document.createElement('div');f.className='fly';f.textContent='+'+p;f.style.left=(e.clientX-14)+'px';f.style.top=(e.clientY-30)+'px';
   document.body.appendChild(f);setTimeout(()=>f.remove(),900);renderTop();
 });
