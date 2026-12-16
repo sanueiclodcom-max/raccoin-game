@@ -110,6 +110,25 @@
       ['pph10k', '📈', 'Пассивный доход', '10 000 монет в час без бонусов статуса', 1000],
       ['pph1k', '💰', 'Свой доход', '1 000 монет в час без бонусов статуса', 50],
       ['pph100k', '🏦', 'Магнат', '100 000 монет в час без бонусов статуса', 10000]
+    ],
+    // Гардероб енота. Всё покупается только за игровые монеты.
+    // Слоты: голова, глаза, шея, в лапе, сияние. Надеть можно по одной вещи на слот.
+    WARD_SLOTS: [['head', 'Голова'], ['eyes', 'Глаза'], ['neck', 'Шея'], ['hand', 'В лапе'], ['aura', 'Сияние']],
+    WARD_MAX_LVL: 5,          // простую одежду можно прокачать до 5-го уровня: +1% к доходу в час за уровень
+    // id, слот, значок, название, редкость (simple | rare), цена, нужен статус (номер в STATUSES), бонус редкой вещи % к доходу
+    WARDROBE: [
+      ['cap', 'head', '🧢', 'Кепка', 'simple', 2000, 0, 0],
+      ['tophat', 'head', '🎩', 'Цилиндр', 'simple', 15000, 0, 0],
+      ['glasses', 'eyes', '👓', 'Очки', 'simple', 3000, 0, 0],
+      ['shades', 'eyes', '🕶️', 'Тёмные очки', 'simple', 12000, 0, 0],
+      ['scarf', 'neck', '🧣', 'Шарф', 'simple', 4000, 0, 0],
+      ['tie', 'neck', '👔', 'Галстук', 'simple', 6000, 0, 0],
+      ['bag', 'hand', '💼', 'Портфель', 'simple', 8000, 0, 0],
+      ['grad', 'head', '🎓', 'Шапка магистра', 'rare', 1000000, 2, 8],
+      ['medal', 'neck', '🏅', 'Медаль лидера', 'rare', 3000000, 5, 10],
+      ['crown', 'head', '👑', 'Корона', 'rare', 5000000, 4, 12],
+      ['diamond', 'hand', '💎', 'Бриллиант', 'rare', 20000000, 6, 15],
+      ['halo', 'aura', '✨', 'Золотое сияние', 'rare', 50000000, 7, 20]
     ]
   };
 
@@ -143,11 +162,33 @@
     return false;
   };
   GAME.achDone = S => GAME.ACHIEVEMENTS.filter(a => GAME.achTest(S, a[0])).map(a => a[0]);
-  GAME.xp = S => Math.floor(GAME.spent({}, S) / GAME.XP_PER_SPENT) +
+  // --- гардероб: S.ward = { id: уровень }, S.wear = { слот: id }
+  GAME.wardItem = id => GAME.WARDROBE.find(w => w[0] === id);
+  GAME.wardLvl = (S, id) => (S.ward && S.ward[id]) || 0;
+  GAME.wardMax = w => (w[4] === 'rare' ? 1 : GAME.WARD_MAX_LVL);
+  GAME.wardCost = (w, lvl) => Math.round(w[5] * Math.pow(2.2, lvl)); // цена покупки (lvl=0) или улучшения до lvl+1
+  GAME.wardBonus = (S, id) => { const w = GAME.wardItem(id), l = GAME.wardLvl(S, id); return !w || !l ? 0 : (w[4] === 'rare' ? w[7] : l); };
+  GAME.wearPct = S => GAME.WARD_SLOTS.reduce((s, sl) => s + GAME.wardBonus(S, S.wear && S.wear[sl[0]]), 0);
+  GAME.wardSpent = (prev, next) => {
+    let s = 0;
+    for (const w of GAME.WARDROBE) for (let l = GAME.wardLvl(prev, w[0]); l < GAME.wardLvl(next, w[0]); l++) s += GAME.wardCost(w, l);
+    return s;
+  };
+  // вложения в развитие (прокачка и карточки) — из них считается опыт
+  GAME.devSpent = (prev, next) => {
+    let s = 0;
+    const step = (from, to, f) => { for (let l = from; l < to; l++) s += f(l); };
+    step(prev.tapLvl || 0, next.tapLvl || 0, GAME.tapCost);
+    step(prev.enLvl || 0, next.enLvl || 0, GAME.enCost);
+    step(prev.regenLvl || 0, next.regenLvl || 0, GAME.regenCost);
+    for (const c of GAME.CARDS) step(GAME.cardLvl(prev, c[0]), GAME.cardLvl(next, c[0]), l => GAME.cardCost(c, l));
+    return s;
+  };
+  GAME.xp = S => Math.floor(GAME.devSpent({}, S) / GAME.XP_PER_SPENT) +
     GAME.ACHIEVEMENTS.reduce((s, a) => s + (GAME.achTest(S, a[0]) ? a[4] : 0), 0);
   GAME.statusIdx = S => { const x = GAME.xp(S); let i = 0; GAME.STATUSES.forEach((st, k) => { if (x >= st[1]) i = k; }); return i; };
   GAME.perks = S => { const st = GAME.STATUSES[GAME.statusIdx(S)]; return { pphPct: st[3], offH: st[4], energy: st[5] }; };
-  GAME.pph = S => Math.round(GAME.basePph(S) * (1 + GAME.perks(S).pphPct / 100));
+  GAME.pph = S => Math.round(GAME.basePph(S) * (1 + (GAME.perks(S).pphPct + GAME.wearPct(S)) / 100));
   GAME.offlineHours = S => GAME.OFFLINE_HOURS + GAME.perks(S).offH;
   GAME.tapPow = (S, friends) => 1 + (S.tapLvl || 0) + Math.min((friends || 0) * GAME.REF_TAP, GAME.REF_TAP_MAX);
   GAME.maxEn = S => 1000 + (S.enLvl || 0) * 500 + GAME.perks(S).energy;
@@ -166,20 +207,13 @@
   GAME.bacTotal = cards => cards.reduce((s, r) => s + GAME.bacVal(r), 0) % 10;
   GAME.lvlIdx = total => { let i = 0; GAME.LEVELS.forEach((l, k) => { if (total >= l[1]) i = k; }); return i; };
   // сколько стоит перейти от уровней prev к уровням next
-  GAME.spent = (prev, next) => {
-    let s = 0;
-    const step = (from, to, f) => { for (let l = from; l < to; l++) s += f(l); };
-    step(prev.tapLvl || 0, next.tapLvl || 0, GAME.tapCost);
-    step(prev.enLvl || 0, next.enLvl || 0, GAME.enCost);
-    step(prev.regenLvl || 0, next.regenLvl || 0, GAME.regenCost);
-    for (const c of GAME.CARDS) step(GAME.cardLvl(prev, c[0]), GAME.cardLvl(next, c[0]), l => GAME.cardCost(c, l));
-    return s;
-  };
+  // все траты монет между двумя состояниями: развитие + гардероб (сервер сверяет с балансом)
+  GAME.spent = (prev, next) => GAME.devSpent(prev, next) + GAME.wardSpent(prev, next);
   GAME.fresh = () => ({ coins: 0, total: 0, energy: 1000, tapLvl: 0, enLvl: 0, regenLvl: 0, cards: {},
     refills: 3, refDay: '', streak: 0, lastClaim: '', lastClaimAt: 0, games: { day: '', plays: {} }, saved: Date.now(),
     wheelAt: 0, cipherDay: '', comboDay: '', comboTryDay: '', comboTries: 0, wallet: '',
     aviatorAmt: 0, aviatorCrash: 0, aviatorAt: 0, rdFreeSpins: 0, rdFreeStake: 0,
-    bjAmt: 0, bjPlayer: [], bjDealer: [] });
+    bjAmt: 0, bjPlayer: [], bjDealer: [], ward: {}, wear: {} });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = GAME;
   else root.GAME = GAME;
