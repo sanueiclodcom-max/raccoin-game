@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Raccoin</title>
-<meta name="claude:search" content="Raccoin: тап-игра для Telegram в духе Hamster Kombat. Тап по еноту, прокачка, карточки дохода, комбо и шифр дня, колесо удачи, мини-игры, друзья, награды-ИИ-боты, вывод на TON-кошелёк.">
+<meta name="claude:search" content="Raccoin: тап-игра для Telegram в духе Hamster Kombat. Тап по еноту, прокачка, карточки дохода, комбо и шифр дня, колесо удачи, мини-игры, друзья, награды-ИИ-боты, подключение TON-кошелька.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/@tonconnect/ui@2/dist/tonconnect-ui.min.js" defer></script>
 <style>
@@ -116,7 +116,7 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:600}
 .badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--mut);margin-left:4px;vertical-align:middle}
 
 /* меню */
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line)}
 nav button{border-radius:12px;padding:6px 0;font-size:10px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button i{font-style:normal;font-size:20px}nav button.on{background:linear-gradient(180deg,#4a1626,#2d1019);color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold),0 0 12px rgba(255,46,94,.3)}
 
@@ -226,6 +226,14 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 .rd-res{text-align:center;font-weight:800;font-size:14px;min-height:18px;margin-top:4px}
 .rd-fs{text-align:center;color:#8fd4a0;font-size:11.5px;min-height:14px}
 /* кошелёк */
+/* профиль */
+.who{cursor:pointer}.st-card{text-align:center}.st-card .st-em{font-size:46px;line-height:1.1}.st-card .st-name{font-size:22px;font-weight:800;margin:4px 0 2px;color:var(--gold)}
+.st-card .bar{margin:10px 0 6px}.st-xp{font-size:12px;color:var(--mut)}
+.ladder{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:12px 0 2px}.ladder div{background:var(--card2);border-radius:9px;padding:6px 0;text-align:center;font-size:17px;opacity:.45}.ladder div.ok{opacity:1;box-shadow:inset 0 0 0 1px var(--gold)}.ladder div.cur{background:#5a122c}
+.perk{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}.perk:last-child{border:0}.perk b{color:var(--ok);white-space:nowrap}.perk.off b{color:var(--mut)}
+.stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.ach{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ach>div{background:var(--card);border-radius:14px;padding:10px;font-size:12px;color:var(--mut);opacity:.55}.ach>div.ok{opacity:1;outline:1px solid var(--gold)}.ach b{display:block;color:var(--ink);font-size:13px;margin:2px 0}.ach i{font-style:normal;font-size:20px}.ach span{color:var(--gold)}
+.note{font-size:12px;color:var(--mut);text-align:center;margin:8px 0 0}
 #tonBtn{display:flex;justify-content:center;margin-bottom:8px;min-height:44px}.wok{text-align:center;color:var(--ok);font-size:13px;margin-bottom:8px}
 </style>
 </head>
@@ -234,7 +242,7 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
   <header>
     <div class="top">
       <div class="ava" id="ava">🦝</div>
-      <div class="who"><b id="uName">Енот</b><span id="lvlName">Новичок</span></div>
+      <div class="who" id="whoBtn"><b id="uName">Енот</b><span id="lvlName">Новичок</span></div>
       <div class="pill">Баланс<b class="num" id="topBal">0</b></div>
     </div>
     <div class="bal"><span class="coin">R</span><span class="num" id="balance">0</span></div>
@@ -283,16 +291,35 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 
     <!-- ВЫВОД -->
     <section class="view" id="v-wd">
-      <h2>Вывод</h2><p class="sub">Монеты превратятся в токен RACC после запуска</p>
+      <h2>Кошелёк</h2><p class="sub">Монеты RACC — игровая валюта, у неё нет денежной стоимости</p>
       <div class="hero" style="text-align:center"><p>Твой баланс</p><div class="big" style="justify-content:center;font-size:28px"><span class="coin">R</span><span class="num" id="wdBal">0</span></div>
-        <p style="margin-top:8px">Чем больше заработаешь сейчас — тем больше получишь при запуске</p></div>
-      <div id="tonBtn"></div><div class="wok" id="walletOk" style="display:none">✓ Кошелёк подключён — на него придут токены</div>
-      <button class="btn wide ghost off" disabled>💸 Вывести — после запуска токена</button>
+        <p style="margin-top:8px">Тратить монеты можно на прокачку, карточки и игры</p></div>
+      <div id="tonBtn"></div><div class="wok" id="walletOk" style="display:none">✓ TON-кошелёк подключён</div>
+      <button class="btn wide ghost off" disabled>💸 Вывода монет нет</button>
       <h3>Дорожная карта</h3>
-      <div class="item" style="outline:1px solid var(--gold)"><div class="ic">⛏️</div><div class="info"><b>Майнинг монет</b><small>Идёт сейчас</small></div></div>
+      <div class="item" style="outline:1px solid var(--gold)"><div class="ic">⛏️</div><div class="info"><b>Игровые монеты</b><small>Зарабатываются в игре</small></div></div>
       <div class="item" style="outline:1px solid var(--gold)"><div class="ic">👛</div><div class="info"><b>Подключение кошельков</b><small>Доступно — подключи TON-кошелёк</small></div></div>
-      <div class="item"><div class="ic">🪙</div><div class="info"><b>Запуск токена RACC</b><small>Скоро</small></div></div>
-      <div class="item"><div class="ic">💸</div><div class="info"><b>Вывод на кошелёк</b><small>После листинга</small></div></div>
+      <div class="item"><div class="ic">🪙</div><div class="info"><b>Токен RACC</b><small>Решение о выпуске — только после юридической проверки. Обмен монет не обещан</small></div></div>
+          </section>
+    <!-- ПРОФИЛЬ: статус персонажа, опыт, бонусы, статистика, достижения, друзья -->
+    <section class="view" id="v-me">
+      <div class="hero st-card">
+        <div class="st-em" id="stEm">🦝</div><div class="st-name" id="stName">Новичок</div>
+        <div class="st-xp"><span class="num" id="stXp">0</span> опыта · статус <span id="stNum">1/9</span></div>
+        <div class="bar"><i id="stBar" style="width:0"></i></div>
+        <div class="st-xp" id="stNext">—</div>
+        <div class="ladder" id="stLadder"></div>
+      </div>
+      <p class="note">Опыт растёт, когда ты вкладываешь монеты в прокачку и карточки, и за достижения. Выигрыши в играх опыт не дают.</p>
+      <h3>Бонусы статуса</h3><div class="item" style="display:block" id="stPerks"></div>
+      <div class="item"><div class="ic">⭐</div><div class="info"><b>Ускорить статус</b><small>Покупка за Telegram Stars появится вместе с магазином</small></div><button class="btn ghost off" disabled>Скоро</button></div>
+      <h3>Статистика</h3><div class="stat3" id="stStats"></div>
+      <h3>Достижения <span id="achCount"></span></h3><div class="ach" id="achList"></div>
+      <h3>Друзья</h3>
+      <div class="hero"><p>За каждого друга — <b class="num" id="refB1">0</b> монет тебе и ему, с Telegram Premium — <b class="num" id="refB2">0</b>, и +1 к силе тапа</p>
+        <div class="stat3" style="margin:10px 0"><div class="pill">Друзей<b id="frCount">0</b></div><div class="pill">Они заработали<b id="frEarned">0</b></div><div class="pill">К тапу<b id="frTap">+0</b></div></div>
+        <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="invite">🤝 Пригласить друга</button><button class="btn ghost" id="copyLink">🔗</button></div></div>
+      <div id="friendList"><div class="empty">Пока никого. Пригласи первого друга!</div></div>
     </section>
   </main>
 
@@ -301,7 +328,8 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
     <button data-go="tap"><i>🦝</i>Тап</button>
     <button data-go="up"><i>⚡</i>Прокачка</button>
     <button data-go="tasks"><i>✅</i>Задания</button>
-    <button data-go="wd"><i>👛</i>Вывод</button>
+    <button data-go="wd"><i>👛</i>Кошелёк</button>
+    <button data-go="me"><i>👤</i>Профиль</button>
   </nav>
 </div>
 <div class="toast" id="toast"></div>
@@ -357,9 +385,11 @@ const tapPow=()=>G.tapPow(S,friends);
 const hms=ms=>{const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
 
 // ---------- отрисовка ----------
+let lastSt=null;
 function renderTop(){
   const i=G.lvlIdx(S.total),cur=G.LEVELS[i][1],nx=G.LEVELS[i+1];
-  $('lvlName').textContent=G.LEVELS[i][0]+' · '+(i+1)+'/'+G.LEVELS.length;$('lvlNum').textContent=(i+1)+'/'+G.LEVELS.length;
+  const si=G.statusIdx(S),st=G.STATUSES[si];if(lastSt!=null&&si>lastSt){toast(st[2]+' Новый статус: '+st[0]+'!');haptic('heavy')}lastSt=si;
+  $('lvlName').textContent=st[2]+' '+st[0]+' · ур. '+(i+1)+'/'+G.LEVELS.length;$('lvlNum').textContent=(i+1)+'/'+G.LEVELS.length;
   $('lvlBar').style.width=nx?Math.min(100,(S.total-cur)/(nx[1]-cur)*100)+'%':'100%';
   $('lvlNext').textContent=nx?'До «'+nx[0]+'»: '+fmt(nx[1]-S.total):'Максимальный уровень';
   $('pph').textContent=fmt(G.pph(S));$('sTap').textContent='+'+tapPow();$('sFr').textContent=friends;$('sRegen').textContent=G.regen(S)+'/сек';
@@ -483,18 +513,34 @@ function renderFriends(){
   $('frEarned').textContent=fmt(friendList.reduce((a,f)=>a+(+f.earned||0),0));
   if(friendList.length)$('friendList').innerHTML=friendList.map(f=>`<div class="item"><div class="ic">${f.premium?'⭐':'🦝'}</div><div class="info"><b>${esc(f.name||'Игрок')}</b><small>${R} ${fmt(+f.earned||0)} · ${esc(G.LEVELS[G.lvlIdx(+f.earned||0)][0])}</small></div><span class="num" style="color:var(--ok);font-size:13px">+${fmt(f.premium?G.REF_BONUS_PREMIUM:G.REF_BONUS)}</span></div>`).join('');
 }
+function renderMe(){
+  const x=G.xp(S),i=G.statusIdx(S),st=G.STATUSES[i],nx=G.STATUSES[i+1];
+  $('stEm').textContent=st[2];$('stName').textContent=st[0];$('stXp').textContent=fmt(x);$('stNum').textContent=(i+1)+'/'+G.STATUSES.length;
+  $('stBar').style.width=nx?Math.min(100,(x-st[1])/(nx[1]-st[1])*100)+'%':'100%';
+  $('stNext').textContent=nx?'До «'+nx[0]+'»: '+fmt(nx[1]-x)+' опыта':'Высший статус';
+  $('stLadder').innerHTML=G.STATUSES.map((s,k)=>`<div class="${k<=i?'ok':''}${k===i?' cur':''}" title="${esc(s[0])}">${s[2]}</div>`).join('');
+  const p=G.perks(S),np=nx?{pphPct:nx[3],offH:nx[4],energy:nx[5]}:null;
+  const row=(name,cur,next,u,always)=>`<div class="perk${cur||always?'':' off'}"><span>${name}${np&&next>cur?` <small style="color:var(--gold)">→ ${u(next)} на «${esc(nx[0])}»</small>`:''}</span><b>${cur||always?u(cur):'—'}</b></div>`;
+  $('stPerks').innerHTML=row('Доход в час',p.pphPct,np&&np.pphPct,v=>'+'+v+'%')+row('Офлайн-доход',p.offH,np&&np.offH,v=>G.OFFLINE_HOURS+v+' ч',1)+row('Лимит энергии',p.energy,np&&np.energy,v=>'+'+fmt(v));
+  const cards=G.CARDS.reduce((a,c)=>a+G.cardLvl(S,c[0]),0);
+  $('stStats').innerHTML=[['Заработано',fmt(S.total)],['В час',fmt(G.pph(S))],['За тап','+'+tapPow()],['Энергия',fmt(G.maxEn(S))],['Карточки',cards+' ур.'],['Серия дней',S.streak||0]].map(a=>`<div class="pill">${a[0]}<b class="num">${a[1]}</b></div>`).join('');
+  const done=G.achDone(S);$('achCount').textContent=done.length+'/'+G.ACHIEVEMENTS.length;
+  $('achList').innerHTML=G.ACHIEVEMENTS.map(a=>`<div class="${done.includes(a[0])?'ok':''}"><i>${a[1]}</i><b>${esc(a[2])}</b>${esc(a[3])}<br><span>+${fmt(a[4])} опыта</span></div>`).join('');
+  renderFriends();
+}
 function renderWallet(){$('walletOk').style.display=S.wallet?'':'none'}
 let view='games';
-function render(){renderTop();({up:renderUp,games:renderGames,tasks:renderTasks,friends:renderFriends,wd:renderWallet})[view]?.()}
+function render(){renderTop();({up:renderUp,games:renderGames,tasks:renderTasks,me:renderMe,wd:renderWallet})[view]?.()}
 async function go(v){view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));document.querySelector('main').scrollTop=0;render();haptic('light');
-  if(v==='friends'&&ONLINE){try{await save();const d=await api('friends');friendList=d.list;friends=d.count;renderFriends()}catch(e){}}
+  if(v==='me'&&ONLINE){try{await save();const d=await api('friends');friendList=d.list;friends=d.count;renderMe()}catch(e){}}
   if(v==='wd')initTon()}
 
 const myId=()=>(me&&me.id)||(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id)||0;
 const refLink=()=>myId()?`https://t.me/${cfg.bot||'raccoin_game_bot'}?start=ref_${myId()}`:'';
 const openTg=u=>{if(TG&&TG.openTelegramLink&&u.startsWith('https://t.me/'))TG.openTelegramLink(u);else window.open(u,'_blank')};
 
+$('whoBtn').addEventListener('click',()=>go('me'));
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t||t.closest('#sheet')&&!t.dataset.close)return;
   if(t.dataset.go)go(t.dataset.go);
@@ -1253,7 +1299,7 @@ async function boot(){
   if(!ONLINE){let r=null;try{r=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
     const c=await cloudGet();if(c&&c.S&&(!r||!r.S||(c.S.saved||0)>(r.S.saved||0)))r=c;
     if(r&&r.S){S=Object.assign(G.fresh(),r.S);tasksDone=r.tasks||r.tasksDone||{}}
-    const away=Math.min((Date.now()-S.saved)/1000,G.OFFLINE_HOURS*3600),inc=G.pph(S)*away/3600;S.energy=Math.min(G.maxEn(S),S.energy+away*G.regen(S));
+    const away=Math.min((Date.now()-S.saved)/1000,G.offlineHours(S)*3600),inc=G.pph(S)*away/3600;S.energy=Math.min(G.maxEn(S),S.energy+away*G.regen(S));
     if(inc>=1){earn(inc);setTimeout(()=>sheet(`<div class="em">🦝</div><h3>Пока тебя не было</h3><p>еноты заработали для тебя</p><div class="bal" style="margin:0 0 16px;font-size:30px"><span class="coin">R</span>+${fmt(inc)}</div><button class="btn wide" data-close>Спасибо, еноты!</button>`),400)}}
   const u=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user;if(u){$('uName').textContent=u.first_name||'Енот';$('ava').textContent=(u.first_name||'🦝')[0]}
   if(!ONLINE&&!INIT)$('demo').style.display='block';

@@ -82,13 +82,42 @@
     DICE_MAX_BET: 10000000,
     DICE_UNDER_MULT: 2.2,
     DICE_OVER_MULT: 2.2,
-    DICE_SEVEN_MULT: 5.5
+    DICE_SEVEN_MULT: 5.5,
+    // Статусы персонажа: название, нужно опыта (XP), значок, бонусы (накопительные):
+    // % к доходу в час, +часов офлайн-дохода, +к лимиту энергии.
+    // Опыт даётся за вложения в развитие (прокачка и карточки) и за достижения — не за выигрыши в играх.
+    STATUSES: [
+      ['Новичок', 0, '🦝', 0, 0, 0],
+      ['Работник', 100, '🧰', 0, 1, 0],
+      ['Специалист', 1000, '🛠️', 5, 1, 0],
+      ['Менеджер', 5000, '📋', 5, 1, 500],
+      ['Директор', 25000, '💼', 10, 1, 500],
+      ['Лидер', 100000, '🏅', 10, 3, 500],
+      ['VIP', 500000, '💎', 15, 3, 500],
+      ['VIP Elite', 2000000, '👑', 15, 3, 1500],
+      ['Легенда', 10000000, '🌟', 20, 4, 1500]
+    ],
+    XP_PER_SPENT: 100,        // 1 опыт за каждые 100 монет, вложенных в развитие
+    // Достижения: id, значок, название, условие, опыт (все — за развитие, не за выигрыши)
+    ACHIEVEMENTS: [
+      ['card1', '🍋', 'Первый бизнес', 'Купить любую карточку дохода', 20],
+      ['cards25', '🏪', 'Деловой енот', '25 уровней карточек в сумме', 200],
+      ['cards100', '🏙️', 'Империя', '100 уровней карточек в сумме', 2000],
+      ['allcards', '🗂️', 'Коллекционер', 'Все карточки хотя бы 1-го уровня', 5000],
+      ['tap10', '👊', 'Сильная лапа', 'Мультитап 10-го уровня', 300],
+      ['en10', '🔋', 'Выносливый', 'Лимит энергии 10-го уровня', 300],
+      ['regen10', '⚡', 'Быстрая зарядка', 'Скорость энергии 10-го уровня', 300],
+      ['pph10k', '📈', 'Пассивный доход', '10 000 монет в час без бонусов статуса', 1000],
+      ['pph1k', '💰', 'Свой доход', '1 000 монет в час без бонусов статуса', 50],
+      ['pph100k', '🏦', 'Магнат', '100 000 монет в час без бонусов статуса', 10000]
+    ]
   };
 
   GAME.cardLvl = (S, id) => (S.cards && S.cards[id]) || 0;
   GAME.cardCost = (c, lvl) => Math.round(c[3] * Math.pow(1.55, lvl));
   GAME.cardInc = (c, lvl) => Math.round(c[4] * Math.pow(1.12, lvl));
-  GAME.pph = S => GAME.CARDS.reduce((s, c) => {
+  // доход в час от карточек без бонуса статуса
+  GAME.basePph = S => GAME.CARDS.reduce((s, c) => {
     let t = 0; const l = GAME.cardLvl(S, c[0]);
     for (let i = 0; i < l; i++) t += GAME.cardInc(c, i);
     return s + t;
@@ -96,8 +125,32 @@
   GAME.tapCost = l => Math.round(500 * Math.pow(1.8, l));
   GAME.enCost = l => Math.round(1000 * Math.pow(1.9, l));
   GAME.regenCost = l => Math.round(2000 * Math.pow(2.1, l));
+  // --- персонаж: достижения, опыт, статус (всё считается из прогресса, поэтому сервер проверяет это сам)
+  GAME.achTest = (S, id) => {
+    const lv = GAME.CARDS.map(c => GAME.cardLvl(S, c[0])), sum = lv.reduce((a, b) => a + b, 0);
+    switch (id) {
+      case 'card1': return sum >= 1;
+      case 'cards25': return sum >= 25;
+      case 'cards100': return sum >= 100;
+      case 'allcards': return lv.every(l => l >= 1);
+      case 'tap10': return (S.tapLvl || 0) >= 10;
+      case 'en10': return (S.enLvl || 0) >= 10;
+      case 'regen10': return (S.regenLvl || 0) >= 10;
+      case 'pph10k': return GAME.basePph(S) >= 10000;
+      case 'pph1k': return GAME.basePph(S) >= 1000;
+      case 'pph100k': return GAME.basePph(S) >= 100000;
+    }
+    return false;
+  };
+  GAME.achDone = S => GAME.ACHIEVEMENTS.filter(a => GAME.achTest(S, a[0])).map(a => a[0]);
+  GAME.xp = S => Math.floor(GAME.spent({}, S) / GAME.XP_PER_SPENT) +
+    GAME.ACHIEVEMENTS.reduce((s, a) => s + (GAME.achTest(S, a[0]) ? a[4] : 0), 0);
+  GAME.statusIdx = S => { const x = GAME.xp(S); let i = 0; GAME.STATUSES.forEach((st, k) => { if (x >= st[1]) i = k; }); return i; };
+  GAME.perks = S => { const st = GAME.STATUSES[GAME.statusIdx(S)]; return { pphPct: st[3], offH: st[4], energy: st[5] }; };
+  GAME.pph = S => Math.round(GAME.basePph(S) * (1 + GAME.perks(S).pphPct / 100));
+  GAME.offlineHours = S => GAME.OFFLINE_HOURS + GAME.perks(S).offH;
   GAME.tapPow = (S, friends) => 1 + (S.tapLvl || 0) + Math.min((friends || 0) * GAME.REF_TAP, GAME.REF_TAP_MAX);
-  GAME.maxEn = S => 1000 + (S.enLvl || 0) * 500;
+  GAME.maxEn = S => 1000 + (S.enLvl || 0) * 500 + GAME.perks(S).energy;
   GAME.regen = S => 3 + (S.regenLvl || 0);
   // 21: ранг карты 1..13 (1=туз, 11=валет, 12=дама, 13=король); очки — как в обычном блэкджеке
   GAME.bjLabel = r => (r === 1 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r));
