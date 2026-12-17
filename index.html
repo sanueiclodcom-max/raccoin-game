@@ -465,6 +465,8 @@ nav button.on{background:linear-gradient(180deg,rgba(240,195,100,.16),rgba(240,1
       <h3>Пополнить баланс</h3>
       <div class="topups" id="topups"></div>
       <p class="note">Звёзды покупаются прямо в Telegram — картой, Apple Pay или Google Pay. Баланс тратится на эксклюзивы для енота; в монеты не превращается и не выводится.</p>
+      <div class="lgroup" style="margin-top:12px"><div class="lrow"><div class="gi">💎</div><div class="info"><b>Есть TON или USDT?</b><small>Купи звёзды за крипту в Кошельке Telegram или на Fragment, затем пополни баланс здесь</small></div></div>
+        <div class="lrow" style="gap:8px"><button class="btn ghost" style="flex:1" data-open="https://t.me/wallet">👛 Кошелёк Telegram</button><button class="btn ghost" style="flex:1" data-open="https://fragment.com/stars/buy">Fragment</button></div></div>
       <h3>Уровень кошелька</h3>
       <div class="tiers" id="tiers"></div>
       <h3>Люкс и эксклюзивы за ⭐</h3>
@@ -804,6 +806,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.cat){cat=t.dataset.cat;renderUp()}
   if(t.dataset.wtab){wswTab=t.dataset.wtab;renderStrip()}
   if(t.dataset.try)tryOn(t.dataset.try);
+  if(t.dataset.open){const u=t.dataset.open;if(u.startsWith('https://t.me/'))openTg(u);else if(TG&&TG.openLink)TG.openLink(u);else window.open(u,'_blank')}
   if(t.dataset.scroll)$(t.dataset.scroll).scrollIntoView({behavior:'smooth',block:'center'});
   if(t.dataset.card&&!t.disabled){const c=G.CARDS.find(x=>x[0]===t.dataset.card),lv=G.cardLvl(S,c[0]),cost=G.cardCost(c,lv);
     sheet(`<div class="em">${ce(c[0])}</div><h3>${esc(c[2])}</h3><p>Доход в час: +${fmt(G.cardInc(c,lv))} ${R}<br>Уровень ${lv} → ${lv+1}</p><button class="btn wide" id="buyCard">${R} Купить за ${fmt(cost)}</button>`);
