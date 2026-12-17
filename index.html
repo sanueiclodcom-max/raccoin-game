@@ -271,8 +271,8 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 .topups .tag2{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:.06em;background:#f0c060;color:#2a1a05;border-radius:6px;padding:2px 6px;white-space:nowrap}
 .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tiers div{border-radius:14px;padding:10px 4px;text-align:center;background:var(--card);font-size:11px;color:var(--mut);opacity:.6}
 .tiers div b{display:block;font-size:20px}.tiers div span{display:block;color:var(--ink);font-weight:800;font-size:12px}.tiers div.ok{opacity:1}.tiers div.cur{box-shadow:inset 0 0 0 1.5px #f0c060;background:linear-gradient(160deg,#3a2a12,var(--card))}
-.xlist{display:grid;gap:8px}.xlist>div{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px;background:linear-gradient(160deg,#20305e,var(--card) 70%);box-shadow:inset 0 0 0 1px rgba(120,170,255,.5)}
-.xlist .xe{width:64px;height:80px;flex:none;position:relative;border-radius:12px;background:radial-gradient(ellipse at 50% 60%,rgba(255,215,120,.22),transparent 70%)}.xlist .xe svg{width:100%;height:100%}.xlist>div.lux{background:linear-gradient(160deg,#3b2a0f,#15110b 75%);box-shadow:inset 0 0 0 1px rgba(255,210,120,.6),0 0 16px rgba(255,190,70,.12)}.xlist>div.lux .xi small{color:#e8c675}.xlist .xi{flex:1}.xlist .xi b{display:block}.xlist .xi small{color:#9fc0ff;font-size:11px}.xlist .btn{padding:9px 12px;font-size:13px;white-space:nowrap}
+.xlist{display:grid;gap:8px}.xlist>div{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px;background:linear-gradient(165deg,#24181a,#120a0d);box-shadow:inset 0 0 0 1px rgba(232,198,117,.25)}
+.xlist .xe{width:64px;height:80px;flex:none;position:relative;border-radius:12px;background:radial-gradient(ellipse at 50% 60%,rgba(255,215,120,.22),transparent 70%)}.xlist .xe svg{width:100%;height:100%}.xlist>div.lux{background:linear-gradient(160deg,#3b2a0f,#15110b 75%);box-shadow:inset 0 0 0 1px rgba(255,210,120,.6),0 0 16px rgba(255,190,70,.12)}.xlist>div.lux .xi small{color:#e8c675}.xlist .xi{flex:1}.xlist .xi b{display:block}.xlist .xi small{color:#a99178;font-size:11px}.xlist .xi b{color:#fff1d6}.xlist .btn{padding:9px 12px;font-size:13px;white-space:nowrap}
 #tonBtn{display:flex;justify-content:center;margin-bottom:8px;min-height:44px}.wok{text-align:center;color:var(--ok);font-size:13px;margin-bottom:8px}
 
 /* ===== Гардероб под енотом ===== */
@@ -326,6 +326,66 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 .frc p{margin:0;font-size:13px;color:#d9c3a5}.frc p b{color:#ffe2a0}
 .frc .lstats{margin:12px 0}
 .mfoot{text-align:center;font-size:10px;letter-spacing:.3em;color:#7c6650;margin:22px 0 6px}
+
+/* ===== Премиум-оформление: общее ===== */
+.btn{background:linear-gradient(180deg,#ffe9ae 0%,#f2c766 45%,#d99a35 100%);color:#2a1904;box-shadow:0 4px 14px rgba(220,160,60,.28),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn.ghost{background:rgba(255,220,150,.06);color:#f3dfb8;box-shadow:inset 0 0 0 1px rgba(232,198,117,.35)}
+.btn:disabled,.btn.off{opacity:1;background:rgba(255,255,255,.05);color:#8e7a6a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#v-up h3,#v-tasks h3,#v-wd h3,#v-ward h3,#v-tap h3{text-transform:uppercase;letter-spacing:.16em;font-size:10.5px;color:#d9b76a;font-weight:800;display:flex;align-items:center;gap:10px;margin:22px 2px 10px}
+#v-up h3:after,#v-tasks h3:after,#v-wd h3:after,#v-ward h3:after,#v-tap h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(217,183,106,.45),transparent)}
+body:not([data-v=tap]) .hx{display:none}
+body:not([data-v=tap]) header{padding-bottom:10px}
+.ava{border-radius:50%;background:radial-gradient(circle at 50% 35%,#4a3518,#17110a 80%);box-shadow:0 0 0 1.5px #d9ae55,0 0 0 4px rgba(217,174,85,.15);color:#ffe2a0}
+.who span{color:#d4b98a}
+.hp{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:7px 11px 7px 8px;font-size:13px;color:#fff1cf;font-weight:800;background:linear-gradient(165deg,#2a1d12,#140d09);box-shadow:inset 0 0 0 1px rgba(232,198,117,.4)}
+.hp b{font-weight:800}.hp .st{font-size:14px;filter:drop-shadow(0 0 6px rgba(255,200,80,.6))}
+nav{background:linear-gradient(180deg,rgba(24,10,14,.92),#0f0609);border-top:1px solid rgba(232,198,117,.18);backdrop-filter:blur(10px)}
+nav button.on{background:linear-gradient(180deg,rgba(240,195,100,.16),rgba(240,195,100,.04));color:#ffe2a0;box-shadow:inset 0 0 0 1px rgba(240,200,110,.55)}
+.gi{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:21px;background:radial-gradient(circle at 50% 35%,rgba(255,215,130,.16),rgba(255,215,130,.03) 70%);box-shadow:inset 0 0 0 1px rgba(232,198,117,.4)}
+.lgroup{border-radius:20px;overflow:hidden;background:linear-gradient(165deg,#24181a,#130b0e);box-shadow:inset 0 0 0 1px rgba(232,198,117,.2)}
+.lgroup>.lrow,.lgroup>.item{display:flex;align-items:center;gap:12px;padding:14px;margin:0;background:none;border-radius:0}
+.lgroup>.lrow+.lrow,.lgroup>.item+.item{border-top:1px solid rgba(232,198,117,.1)}
+.lgroup .info b{font-size:14.5px;color:#fff1d6}.lgroup .info small{color:#a99178}
+.lv{display:inline-block;margin-left:6px;font-size:9.5px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:999px;color:#e8c675;background:rgba(232,198,117,.1);box-shadow:inset 0 0 0 1px rgba(232,198,117,.3);vertical-align:2px}
+/* ===== Прокачка ===== */
+#v-up .tabs2{background:rgba(255,220,150,.05);border-radius:999px;padding:4px;box-shadow:inset 0 0 0 1px rgba(232,198,117,.22)}
+#v-up .tabs2 button{border-radius:999px;color:#bba082;font-weight:700}#v-up .tabs2 button.on{background:linear-gradient(180deg,#ffe9ae,#d99a35);color:#241503;box-shadow:0 4px 14px rgba(220,160,60,.3)}
+.uphero{position:relative;overflow:hidden;border-radius:22px;padding:16px;color:#f6e7c1;text-align:center;
+  background:radial-gradient(110% 80% at 100% 0%,rgba(255,206,110,.24),transparent 55%),linear-gradient(140deg,#15110c,#2a2015 55%,#0d0a07);box-shadow:0 0 0 1px rgba(255,210,120,.4),0 16px 36px rgba(0,0,0,.45)}
+.uphero:after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,240,200,.1) 50%,transparent 58%);animation:shine 7s ease-in-out infinite;pointer-events:none}
+.uphero small{display:block;font-size:10px;letter-spacing:.2em;color:#cdb07a;text-transform:uppercase}
+.uphero .big{font-size:34px;font-weight:900;line-height:1.15;margin:4px 0 2px;background:linear-gradient(180deg,#fff3cc,#e0a944);-webkit-background-clip:text;background-clip:text;color:transparent}
+.uphero p{margin:0;font-size:12px;color:#bfa585}
+.u3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px}.u3 div+div{border-left:1px solid rgba(232,198,117,.18)}.u3 b{display:block;font-size:19px;font-weight:800;color:#fff1d0;margin-top:3px}
+#v-up .combo{border-radius:20px;padding:14px;background:linear-gradient(165deg,#2c1d12,#130c09);box-shadow:inset 0 0 0 1px rgba(232,198,117,.35);margin:12px 0}
+#v-up .combo-top b{font-size:14px;color:#ffe6ad}#v-up .slot{border-radius:16px;background:rgba(255,220,150,.04);border:1px dashed rgba(232,198,117,.35);color:#7c6650}#v-up .slot.ok{border:1px solid #f0c060;background:rgba(240,192,96,.12)}
+#v-up .chips button{background:rgba(255,215,130,.06);color:#cdb79a;font-weight:700;box-shadow:inset 0 0 0 1px rgba(232,198,117,.22)}#v-up .chips button.on{background:linear-gradient(180deg,#f7dc93,#d6a548);color:#1d1306}
+#v-up .card{border-radius:20px;padding:13px;gap:7px;background:linear-gradient(165deg,#251819,#120a0d);box-shadow:inset 0 0 0 1px rgba(232,198,117,.22);color:var(--ink)}
+#v-up .card .hd .e{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;flex:none;background:radial-gradient(circle at 50% 35%,rgba(255,215,130,.18),rgba(255,215,130,.03) 70%);box-shadow:inset 0 0 0 1px rgba(232,198,117,.4)}
+#v-up .card .hd b{color:#fff1d6}#v-up .card small{color:#a99178;letter-spacing:.06em;text-transform:uppercase;font-size:9.5px}
+#v-up .card .pr{font-size:14px;font-weight:800;color:#ffe2a0}
+#v-up .card .ft{border-top:1px solid rgba(232,198,117,.14);font-size:12px;color:#bba082}
+#v-up .card .ft .p{color:#241503;background:linear-gradient(180deg,#ffe9ae,#d99a35);padding:4px 9px;border-radius:999px;font-size:12px}
+#v-up .card:disabled{opacity:.55}#v-up .card:disabled .ft .p{background:rgba(255,255,255,.06);color:#9b8670}
+/* ===== Задания ===== */
+.dhero{position:relative;overflow:hidden;border-radius:24px;padding:18px;color:#f6e7c1;
+  background:radial-gradient(110% 80% at 100% 0%,rgba(255,206,110,.26),transparent 55%),radial-gradient(80% 60% at 0% 100%,rgba(150,30,60,.3),transparent 60%),linear-gradient(140deg,#15110c,#2a2015 50%,#0d0a07);
+  box-shadow:0 0 0 1px rgba(255,210,120,.45),0 22px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,180,.22)}
+.dhero:after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,240,200,.11) 50%,transparent 58%);animation:shine 6s ease-in-out infinite;pointer-events:none}
+.dh-t{font-size:22px;font-weight:800;margin-top:14px;color:#fff4d8}.dh-s{font-size:12px;color:#c9b28a;margin-top:3px}
+.dhero .days{gap:7px;margin:16px 0 14px;position:relative;z-index:1}
+.dhero .day{position:relative;border-radius:14px;padding:9px 2px 8px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#bfa585;background:rgba(255,230,170,.05);box-shadow:inset 0 0 0 1px rgba(232,198,117,.2)}
+.dhero .day b{font-size:13px;color:#fff1d0;letter-spacing:0}
+.dhero .day.got{background:linear-gradient(180deg,rgba(240,192,96,.22),rgba(240,192,96,.06));color:#e8c675;box-shadow:inset 0 0 0 1px rgba(240,200,110,.5)}
+.dhero .day.got:after{content:"✓";position:absolute;top:-6px;right:-4px;width:17px;height:17px;border-radius:50%;background:#f0c060;color:#241503;font-size:10px;font-weight:900;line-height:17px}
+.dhero .day.now{outline:0;background:linear-gradient(180deg,#6a4b1a,#2c1f0e);box-shadow:inset 0 0 0 1.5px #f0c060,0 0 16px rgba(240,190,80,.35);animation:pulseG 1.8s ease-in-out infinite}
+@keyframes pulseG{50%{box-shadow:inset 0 0 0 1.5px #ffe29a,0 0 24px rgba(255,200,90,.55)}}
+.dhero .btn{position:relative;z-index:1}
+#v-tasks .rw{border-radius:20px;padding:14px;margin-bottom:10px;background:linear-gradient(165deg,#24181a,#120a0d);box-shadow:inset 0 0 0 1px rgba(232,198,117,.2);border:0}
+#v-tasks .rw.open{box-shadow:inset 0 0 0 1px rgba(240,200,110,.55),0 0 16px rgba(240,190,80,.1)}
+#v-tasks .rw .ic{border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(255,215,130,.16),rgba(255,215,130,.03) 70%);box-shadow:inset 0 0 0 1px rgba(232,198,117,.4)}
+#v-tasks .rw .info b{color:#fff1d6}#v-tasks .rw .info small{color:#a99178}
+#v-tasks .rw .bar{height:5px;background:rgba(255,230,170,.1)}#v-tasks .rw .bar>i{background:linear-gradient(90deg,#b8802e,#ffe3a0)}
 </style>
 </head>
 <body>
@@ -334,11 +394,11 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
     <div class="top">
       <div class="ava" id="ava">🦝</div>
       <div class="who" id="whoBtn"><b id="uName">Енот</b><span id="lvlName">Новичок</span></div>
-      <div class="pill">Баланс<b class="num" id="topBal">0</b></div>
+      <button class="hp" data-go="wd"><span class="st">⭐</span><b class="num" id="topStars">0</b></button><div class="hp"><span class="coin sm">R</span><b class="num" id="topBal">0</b></div>
     </div>
-    <div class="bal"><span class="coin">R</span><span class="num" id="balance">0</span></div>
-    <div style="text-align:center;font-size:12px;color:var(--mut);margin-top:3px">🪙 игровая валюта · доход +<span class="num" id="pph">0</span>/час</div>
-    <div class="lvl"><div class="lvl-row"><span id="lvlNext">До уровня —</span><span id="lvlNum">1/10</span></div><div class="bar"><i id="lvlBar" style="width:0"></i></div></div>
+    <div class="bal hx"><span class="coin">R</span><span class="num" id="balance">0</span></div>
+    <div class="hx" style="text-align:center;font-size:12px;color:var(--mut);margin-top:3px">🪙 игровая валюта · доход +<span class="num" id="pph">0</span>/час</div>
+    <div class="lvl hx"><div class="lvl-row"><span id="lvlNext">До уровня —</span><span id="lvlNum">1/10</span></div><div class="bar"><i id="lvlBar" style="width:0"></i></div></div>
   </header>
   <div class="demo" id="demo">Демо-режим: прогресс хранится только на этом устройстве.</div>
 
@@ -359,8 +419,13 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
     <!-- ПРОКАЧКА -->
     <section class="view" id="v-up">
       <div class="tabs2"><button class="on" data-sub="boosts">⚡ Бусты</button><button data-sub="cards">💼 Доход в час</button></div>
-      <div id="sub-boosts"><h3 style="margin-top:0">Бесконечные улучшения</h3><div id="boostList"></div></div>
+      <div id="sub-boosts">
+        <div class="uphero"><small>Сила енота</small>
+          <div class="u3"><div><small>За тап</small><b id="upTap">+1</b></div><div><small>Энергия</small><b id="upEn">0</b></div><div><small>Зарядка</small><b id="upRegen">0</b></div></div></div>
+        <h3>Улучшения</h3><div class="lgroup" id="boostList"></div>
+      </div>
       <div id="sub-cards" style="display:none">
+        <div class="uphero"><small>Пассивный доход</small><div class="big"><span class="num" id="upPph">0</span> / час</div><p>Карточки приносят монеты, даже когда ты не в игре · офлайн до <span id="upOff">3</span> ч</p></div>
         <div class="combo" id="combo"></div>
         <div class="chips" id="catTabs"></div>
         <div class="grid2" id="cardGrid"></div>
@@ -369,10 +434,15 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 
     <!-- ЗАДАНИЯ -->
     <section class="view" id="v-tasks">
-      <h2>Заработать ещё</h2><p class="sub">Задания, подарки и награды за прогресс</p>
-      <div class="hero"><p>Ежедневная награда</p><div class="big">📅 День <span id="dNum">1</span></div><div class="days" id="days"></div><button class="btn wide" id="claim">Забрать</button></div>
-      <h3>Задания</h3><div id="taskList"></div>
-      <h3>🎁 Награды: личные ИИ-боты</h3><div id="rewards"></div>
+      <div class="dhero">
+        <div class="pc-top"><span class="pc-logo">DAILY BONUS</span><span class="pc-tier">ДЕНЬ <span id="dNum">1</span></span></div>
+        <div class="dh-t">Ежедневный подарок</div>
+        <div class="dh-s">Заходи каждый день — награда растёт. Пропуск дня обнуляет серию.</div>
+        <div class="days" id="days"></div>
+        <button class="btn wide" id="claim">Забрать</button>
+      </div>
+      <h3>Задания</h3><div class="lgroup" id="taskList"></div>
+      <h3>Награды за прогресс</h3><div id="rewards"></div>
     </section>
 
     <!-- ИГРЫ (главный экран — казино-лобби) -->
@@ -456,7 +526,7 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 <div class="shbg" id="shbg"><div class="sheet" id="sheet"></div></div>
 <div class="ov" id="ov"><div class="ovh"><span id="ovT"></span><span class="ov-bal" id="ovBal"><span class="coin sm">R</span><span id="ovBalVal">0</span></span><button id="ovX">Закрыть</button></div><div id="stage"></div></div>
 
-<script src="game-data.js?v=15"></script>
+<script src="game-data.js?v=16"></script>
 <script src="raccoon.js?v=2"></script>
 <script>
 {
@@ -514,7 +584,7 @@ function renderTop(){
   $('lvlBar').style.width=nx?Math.min(100,(S.total-cur)/(nx[1]-cur)*100)+'%':'100%';
   $('lvlNext').textContent=nx?'До «'+nx[0]+'»: '+fmt(nx[1]-S.total):'Максимальный уровень';
   $('pph').textContent=fmt(G.pph(S));$('sTap').textContent='+'+tapPow();$('sFr').textContent=friends;$('sRegen').textContent=G.regen(S)+'/сек';
-  $('balance').textContent=fmt(S.coins);$('topBal').textContent=fmt(S.coins);$('wdBal').textContent=fmt(S.coins)+' '+G.TICKER;$('ovBalVal').textContent=fmt(S.coins);
+  $('balance').textContent=fmt(S.coins);$('topBal').textContent=fmt(S.coins);$('topStars').textContent=fmt(S.stars||0);$('wdBal').textContent=fmt(S.coins)+' '+G.TICKER;$('ovBalVal').textContent=fmt(S.coins);
   $('enTxt').textContent=Math.floor(S.energy)+' / '+G.maxEn(S);$('enBar').style.width=(S.energy/G.maxEn(S)*100)+'%';
   $('coin').classList.toggle('tired',S.energy<tapPow());
 }
@@ -524,9 +594,10 @@ function renderUp(){
   const B=[['tap','👆','Мультитап','+1 к каждому тапу',G.tapCost(S.tapLvl),S.tapLvl],
     ['en','🔋','Лимит энергии','+500 к запасу энергии',G.enCost(S.enLvl),S.enLvl],
     ['regen','⚡','Скорость зарядки','+1 энергии в секунду',G.regenCost(S.regenLvl),S.regenLvl]];
-  $('boostList').innerHTML=B.map(b=>`<div class="item"><div class="ic">${b[1]}</div><div class="info"><b>${b[2]} <span class="badge">ур. ${b[5]}</span></b><small>${b[3]}</small></div>
+  $('upTap').textContent='+'+tapPow();$('upEn').textContent=fmt(G.maxEn(S));$('upRegen').textContent=G.regen(S)+'/с';$('upPph').textContent='+'+fmt(G.pph(S));$('upOff').textContent=G.offlineHours?G.offlineHours(S):G.OFFLINE_HOURS;
+  $('boostList').innerHTML=B.map(b=>`<div class="lrow"><div class="gi">${b[1]}</div><div class="info"><b>${b[2]}<span class="lv">УР. ${b[5]}</span></b><small>${b[3]}</small></div>
     <button class="btn ${S.coins<b[4]?'off':''}" data-boost="${b[0]}">${R} ${fmt(b[4])}</button></div>`).join('')+
-    `<div class="item"><div class="ic">🔄</div><div class="info"><b>Полная энергия</b><small>Восполнить сразу · ${S.refills}/3 сегодня</small></div>
+    `<div class="lrow"><div class="gi">🔄</div><div class="info"><b>Полная энергия</b><small>Восполнить сразу · ${S.refills}/3 сегодня</small></div>
     <button class="btn ${S.refills<1||S.energy>=G.maxEn(S)?'off':''}" data-boost="fill">Бесплатно</button></div>`;
   renderCombo();
   $('catTabs').innerHTML=G.CATS.map(c=>`<button class="${c===cat?'on':''}" data-cat="${c}">${c}</button>`).join('');
@@ -626,7 +697,7 @@ function renderTasks(){
   $('claim').disabled=claimed;$('claim').textContent=claimed?'Следующий подарок через '+leftT(DAY_MS-since):'Забрать '+fmt(G.DAILY[cur-1]);
   const ch=cfg.channel||'@raccoin_news';
   if(ONLINE&&!cfg.channel){$('taskList').innerHTML='<div class="empty">Новые задания скоро появятся.</div>';return}
-  $('taskList').innerHTML=`<div class="item"><div class="ic">📢</div><div class="info"><b>Подпишись на канал ${esc(ch)}</b><small>${R} +${fmt(G.TASK_BONUS)}</small></div>${tasksDone.channel?'<span class="btn done">✓</span>':`<button class="btn ${taskOpened?'':'ghost'}" id="taskGo">${taskOpened?'Проверить':'Перейти'}</button>`}</div>`;
+  $('taskList').innerHTML=`<div class="item"><div class="gi">📢</div><div class="info"><b>Подпишись на канал ${esc(ch)}</b><small>${R} +${fmt(G.TASK_BONUS)}</small></div>${tasksDone.channel?'<span class="btn done">✓</span>':`<button class="btn ${taskOpened?'':'ghost'}" id="taskGo">${taskOpened?'Проверить':'Перейти'}</button>`}</div>`;
 }
 function renderFriends(){
   $('refB1').textContent=fmt(G.REF_BONUS);$('refB2').textContent=fmt(G.REF_BONUS_PREMIUM);$('frCount').textContent=friends;
@@ -715,7 +786,7 @@ function tryOn(id){const w=G.wardItem(id);if(!w)return;
     `<button class="btn wide ghost" data-close="1" style="margin-top:8px">Не сейчас</button>`);
   const b=$('tryBuy');if(b)b.onclick=()=>{closeSheet();const x=document.createElement('button');x.dataset[star?'xbuy':'wbuy']=w[0];x.style.display='none';document.body.appendChild(x);x.click();setTimeout(()=>x.remove(),0)}}
 let view='games';
-function render(){renderTop();renderDress();if(view==='tap')renderStrip();({up:renderUp,games:renderGames,tasks:renderTasks,me:renderMe,ward:renderWard,wd:renderWallet})[view]?.()}
+function render(){document.body.dataset.v=view;renderTop();renderDress();if(view==='tap')renderStrip();({up:renderUp,games:renderGames,tasks:renderTasks,me:renderMe,ward:renderWard,wd:renderWallet})[view]?.()}
 async function go(v){view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));document.querySelector('main').scrollTop=0;render();haptic('light');
   if(v==='me'&&ONLINE){try{await save();const d=await api('friends');friendList=d.list;friends=d.count;renderMe()}catch(e){}}
