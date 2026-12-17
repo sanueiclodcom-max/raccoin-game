@@ -42,7 +42,32 @@
     kimono: { c1: '#f7f5ef', c2: '#dcd8cd', sleeve: 'long', long: true, draw: () => `
       <path d="M118,198 L170,268" stroke="#c9c3b5" stroke-width="7"/><path d="M182,198 L140,252" stroke="#c9c3b5" stroke-width="7"/>
       <rect x="76" y="282" width="148" height="15" fill="#18191d"/>
-      <path d="M158,296 L150,336 L161,336 L168,297 Z M168,296 L182,332 L191,328 L176,295 Z" fill="#18191d"/>` }
+      <path d="M158,296 L150,336 L161,336 L168,297 Z M168,296 L182,332 L191,328 L176,295 Z" fill="#18191d"/>` },
+    // ---- люкс за звёзды
+    tux: { c1: '#24252d', c2: '#08090c', sleeve: 'long', long: true, draw: () => `
+      <path d="M126,196 L150,276 L174,196 Z" fill="#f6f6f8"/><path d="M150,226 L150,272" stroke="#d6d7de" stroke-width="2"/>
+      <circle cx="150" cy="238" r="2.6" fill="#15161a"/><circle cx="150" cy="254" r="2.6" fill="#15161a"/>
+      <path d="M124,196 L150,278 L136,288 L100,206 Z" fill="url(#satin)"/><path d="M176,196 L150,278 L164,288 L200,206 Z" fill="url(#satin)"/>
+      <path d="M150,212 L132,202 L132,222 Z M150,212 L168,202 L168,222 Z" fill="#0b0b0e"/><circle cx="150" cy="212" r="5" fill="#1d1e24"/>
+      <path d="M100,236 L118,232 L116,242 Z" fill="#fff"/><path d="M150,288 L150,360" stroke="#000" stroke-width="2.5" opacity=".6"/>
+      <circle cx="140" cy="300" r="3.5" fill="#2c2e36"/><circle cx="140" cy="320" r="3.5" fill="#2c2e36"/>` },
+    furcoat: { c1: '#fbf7ef', c2: '#d9d1c3', sleeve: 'long', long: true, draw: () => `
+      ${[...Array(14)].map((_, i) => `<circle cx="${92 + i * 9}" cy="${206 + Math.abs(i - 6.5) * 1.6}" r="12" fill="${i % 2 ? '#fffdf8' : '#f1ebe0'}"/>`).join('')}
+      <path d="M150,214 L150,360" stroke="#c9bfae" stroke-width="3"/>
+      ${[...Array(24)].map((_, i) => { const x = 86 + (i * 37) % 128, y = 236 + ((i * 53) % 118); return `<path d="M${x},${y} q3,7 0,14" stroke="#cbc2b2" stroke-width="2" fill="none" opacity=".8"/>`; }).join('')}
+      <circle cx="150" cy="250" r="4.5" fill="#d7b25a"/><circle cx="150" cy="282" r="4.5" fill="#d7b25a"/>` },
+    goldsuit: { c1: '#ffe7a3', c2: '#b8801f', sleeve: 'long', long: true, draw: () => `
+      <path d="M128,198 L150,268 L172,198 Z" fill="#17181c"/><path d="M146,206 L154,206 L156,252 L150,260 L144,252 Z" fill="#fff4cc"/>
+      <path d="M124,198 L150,272 L136,282 L102,206 Z" fill="#d9a03a"/><path d="M176,198 L150,272 L164,282 L198,206 Z" fill="#d9a03a"/>
+      <path d="M124,198 L150,272" stroke="#fff1b8" stroke-width="2" opacity=".8"/><path d="M176,198 L150,272" stroke="#fff1b8" stroke-width="2" opacity=".8"/>
+      <circle cx="141" cy="296" r="4" fill="#5a3d0e"/><circle cx="141" cy="318" r="4" fill="#5a3d0e"/>
+      <path d="M90,250 L210,330" stroke="#fff6cf" stroke-width="10" opacity=".18"/>` },
+    robe: { c1: '#b3173a', c2: '#5a0718', sleeve: 'long', long: true, draw: () => `
+      <path d="M134,198 L134,360 L166,360 L166,198 Z" fill="#fbf8f2"/>
+      ${[...Array(10)].map((_, i) => `<path d="M${142 + (i % 2) * 14},${214 + i * 15} l2,6 l-2,3 l-2,-3 Z" fill="#111"/>`).join('')}
+      <path d="M88,200 Q150,240 212,200 L216,224 Q150,262 84,224 Z" fill="#fbf8f2"/>
+      ${[...Array(9)].map((_, i) => `<path d="M${98 + i * 13},${216 + Math.sin(i / 8 * Math.PI) * 14} l2,6 l-2,3 l-2,-3 Z" fill="#111"/>`).join('')}
+      <circle cx="150" cy="236" r="7" fill="url(#gold)" stroke="#8a5a10" stroke-width="1.5"/>` }
   };
 
   function bodyLayer(id, u) {
@@ -80,7 +105,13 @@
       <path d="M163,262 L162,272 M169,263 L168,273 M175,265 L174,275 M181,266 L181,276" stroke="#c03130" stroke-width="3"/>`,
     medal: () => `<path d="M118,198 L150,246 L182,198" fill="none" stroke="#2f5fd0" stroke-width="12"/>
       <path d="M118,198 L150,246 L182,198" fill="none" stroke="#e23a3a" stroke-width="4"/>
-      <circle cx="150" cy="256" r="18" fill="url(#gold)" stroke="#a86f12" stroke-width="2.5"/>${star(150, 256, 10, '#fff4c2')}`
+      <circle cx="150" cy="256" r="18" fill="url(#gold)" stroke="#a86f12" stroke-width="2.5"/>${star(150, 256, 10, '#fff4c2')}`,
+    goldchain: () => { let h = ''; for (let i = 0; i <= 16; i++) { const t = i / 16, x = 112 + t * 76, y = 204 + Math.sin(t * Math.PI) * 44;
+      h += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="4.5" fill="none" stroke="url(#gold)" stroke-width="3.6" transform="rotate(${(i % 2 ? 60 : -20)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
+      return h + `<circle cx="150" cy="262" r="16" fill="url(#gold)" stroke="#8a5a10" stroke-width="2.5"/><text x="150" y="268" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="18" fill="#6b4410">R</text>`; },
+    pearls: () => { let h = ''; for (const [d, n] of [[30, 15], [46, 19]]) for (let i = 0; i <= n; i++) { const t = i / n, x = 110 + t * 80, y = 204 + Math.sin(t * Math.PI) * d;
+      h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.4" fill="#f7f3ea" stroke="#cfc6b4" stroke-width="1"/><circle cx="${(x - 1.4).toFixed(1)}" cy="${(y - 1.4).toFixed(1)}" r="1.3" fill="#fff"/>`; }
+      return h; }
   };
 
   // ---------- глаза: очки садятся точно по центрам глаз ----------
@@ -99,7 +130,16 @@
     goggles: () => `<path d="M68,126 L232,126" stroke="#2b2e35" stroke-width="12"/>
       <rect x="94" y="110" width="112" height="40" rx="20" fill="#1d1f24"/>
       <rect x="99" y="114" width="45" height="32" rx="16" fill="rgba(255,170,60,.75)"/><rect x="156" y="114" width="45" height="32" rx="16" fill="rgba(255,170,60,.75)"/>
-      <path d="M106,122 Q114,117 124,118 M163,122 Q171,117 181,118" stroke="#fff" stroke-width="3" opacity=".7" fill="none" stroke-linecap="round"/>`
+      <path d="M106,122 Q114,117 124,118 M163,122 Q171,117 181,118" stroke="#fff" stroke-width="3" opacity=".7" fill="none" stroke-linecap="round"/>`,
+    diamondshades: () => `<defs><linearGradient id="dsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3d12"/><stop offset="1" stop-color="#0b0805"/></linearGradient></defs>
+      <path d="M92,116 Q94,110 102,110 L136,110 Q142,110 141,117 L138,138 Q135,150 118,150 Q99,150 95,136 Z" fill="url(#dsh)" stroke="url(#gold)" stroke-width="3.5"/>
+      <path d="M208,116 Q206,110 198,110 L164,110 Q158,110 159,117 L162,138 Q165,150 182,150 Q201,150 205,136 Z" fill="url(#dsh)" stroke="url(#gold)" stroke-width="3.5"/>
+      <path d="M141,116 Q150,111 159,116" fill="none" stroke="url(#gold)" stroke-width="4"/><path d="M93,115 L69,110 M207,115 L231,110" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+      ${[[100, 110], [112, 108], [124, 108], [176, 108], [188, 108], [200, 110]].map(([x, y]) => `<path d="M${x},${y - 4} l4,4 l-4,4 l-4,-4 Z" fill="#eaf6ff" stroke="#9fd4ff" stroke-width=".8"/>`).join('')}
+      <path d="M102,120 L114,120 M168,120 L180,120" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/>`,
+    monocle: () => `<circle cx="${EYE_R[0]}" cy="${EYE_R[1]}" r="20" fill="rgba(210,235,255,.18)" stroke="url(#gold)" stroke-width="4.5"/>
+      <path d="M170,121 Q176,115 184,114" stroke="#fff" stroke-width="2.5" opacity=".7" fill="none"/>
+      <path d="M200,140 Q214,168 206,196 Q200,214 212,230" fill="none" stroke="url(#gold)" stroke-width="2" stroke-dasharray="3 2"/>`
   };
 
   // ---------- голова ----------
@@ -127,13 +167,23 @@
       <rect x="90" y="86" width="120" height="12" rx="3" fill="#c98d1d"/>
       <circle cx="150" cy="70" r="7" fill="#e23a5a"/><circle cx="118" cy="82" r="5" fill="#3a8ce2"/><circle cx="182" cy="82" r="5" fill="#2fb36b"/>
       <circle cx="90" cy="50" r="4" fill="#ffe38a"/><circle cx="150" cy="36" r="4" fill="#ffe38a"/><circle cx="210" cy="50" r="4" fill="#ffe38a"/>`,
+    goldcap: () => `<defs><linearGradient id="gcap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".55" stop-color="#e1a93c"/><stop offset="1" stop-color="#a4701c"/></linearGradient></defs>
+      <path d="M74,104 C74,40 226,40 226,104 Z" fill="url(#gcap)"/><path d="M150,58 L150,102 M112,66 L122,102 M188,66 L178,102" stroke="#9a6a18" stroke-width="2.5" opacity=".6"/>
+      <path d="M150,98 C190,92 246,96 258,108 C238,118 186,114 150,108 Z" fill="#b47e22"/><circle cx="150" cy="56" r="6" fill="#9a6a18"/>
+      <path d="M150,70 l8,8 l-8,10 l-8,-10 Z" fill="#c8f0ff" stroke="#6fc3ff" stroke-width="1.5"/><path d="M96,70 Q120,56 140,58" stroke="#fff8d8" stroke-width="4" opacity=".6" fill="none"/>`,
+    emperor: () => `<path d="M84,100 L84,52 L106,70 L118,30 L136,64 L150,22 L164,64 L182,30 L194,70 L216,52 L216,100 Z" fill="url(#gold)" stroke="#8a5a10" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M96,96 Q150,40 204,96" fill="#8e0f2a" opacity=".85"/><rect x="82" y="88" width="136" height="16" rx="4" fill="#c98d1d" stroke="#8a5a10" stroke-width="2"/>
+      ${[[100, 96, '#e23a5a'], [125, 96, '#3a8ce2'], [150, 96, '#2fb36b'], [175, 96, '#3a8ce2'], [200, 96, '#e23a5a']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="#fff" stroke-width="1"/>`).join('')}
+      ${[[118, 30], [150, 22], [182, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff6c8"/>`).join('')}
+      <path d="M150,4 L150,20 M143,11 L157,11" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M150,48 l7,9 l-7,9 l-7,-9 Z" fill="#c8f0ff" stroke="#6fc3ff" stroke-width="1.5"/>`,
     starcrown: () => `<g filter="url(#glow)">${[[84, 84, 11], [100, 62, 12], [124, 46, 13], [150, 40, 15], [176, 46, 13], [200, 62, 12], [216, 84, 11]]
       .map(([x, y, r]) => star(x, y, r, 'url(#gold)', 'stroke="#fff4b0" stroke-width="1.5"')).join('')}</g>`
   };
 
   // ---------- в лапе: предмет держит правая лапа ----------
-  const big = id => id === 'guitar' || id === 'umbrella' || id === 'rocket';
-  const HAND = { coffee: '☕', umbrella: '🌂', bag: '💼', phone: '📱', guitar: '🎸', diamond: '💎', rocket: '🚀', trophy: '🏆' };
+  const big = id => ['guitar', 'umbrella', 'rocket', 'supercar', 'yacht'].includes(id);
+  const HAND = { coffee: '☕', umbrella: '🌂', bag: '💼', phone: '📱', guitar: '🎸', diamond: '💎', rocket: '🚀', trophy: '🏆', champagne: '🍾', moneybag: '💰', watch: '⌚', supercar: '🏎️', yacht: '🛥️' };
 
   function raccoonSVG(wear, uid) {
     const w = wear || {}, u = uid || 'r';
@@ -146,6 +196,7 @@
     <radialGradient id="bel${u}" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#f4f1ea"/><stop offset="1" stop-color="#d3cec4"/></radialGradient>
     <radialGradient id="head${u}" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#b9bfc8"/><stop offset="1" stop-color="#737984"/></radialGradient>
     <radialGradient id="shade${u}" cx=".35" cy=".25" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+    <linearGradient id="satin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4c58"/><stop offset=".5" stop-color="#1c1d23"/><stop offset="1" stop-color="#3a3c46"/></linearGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#f3b63a"/><stop offset="1" stop-color="#c8861a"/></linearGradient>
     <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="torso${u}"><ellipse cx="150" cy="275" rx="70" ry="82"/></clipPath>
