@@ -274,6 +274,58 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 .xlist{display:grid;gap:8px}.xlist>div{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px;background:linear-gradient(160deg,#20305e,var(--card) 70%);box-shadow:inset 0 0 0 1px rgba(120,170,255,.5)}
 .xlist .xe{width:64px;height:80px;flex:none;position:relative;border-radius:12px;background:radial-gradient(ellipse at 50% 60%,rgba(255,215,120,.22),transparent 70%)}.xlist .xe svg{width:100%;height:100%}.xlist>div.lux{background:linear-gradient(160deg,#3b2a0f,#15110b 75%);box-shadow:inset 0 0 0 1px rgba(255,210,120,.6),0 0 16px rgba(255,190,70,.12)}.xlist>div.lux .xi small{color:#e8c675}.xlist .xi{flex:1}.xlist .xi b{display:block}.xlist .xi small{color:#9fc0ff;font-size:11px}.xlist .btn{padding:9px 12px;font-size:13px;white-space:nowrap}
 #tonBtn{display:flex;justify-content:center;margin-bottom:8px;min-height:44px}.wok{text-align:center;color:var(--ok);font-size:13px;margin-bottom:8px}
+
+/* ===== Гардероб под енотом ===== */
+.wsw{margin:2px -16px 4px;padding:0 16px}
+.wsw-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}.wsw-chips::-webkit-scrollbar{display:none}
+.wsw-chips button{flex:none;border:0;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:#cdb79a;background:rgba(255,215,130,.06);box-shadow:inset 0 0 0 1px rgba(232,198,117,.22)}
+.wsw-chips button.on{color:#1d1306;background:linear-gradient(180deg,#f7dc93,#d6a548);box-shadow:0 0 14px rgba(240,190,80,.35)}
+.wsw-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 0 6px}.wsw-row::-webkit-scrollbar{display:none}
+.wsw-row button{flex:none;scroll-snap-align:start;width:84px;border:0;border-radius:16px;padding:0 0 7px;position:relative;color:var(--ink);text-align:center;
+  background:linear-gradient(170deg,#2b1a20,#150b10);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.wsw-row button .th{display:block;height:74px;border-radius:16px 16px 0 0;overflow:hidden;background:radial-gradient(70% 70% at 50% 45%,rgba(255,215,140,.14),transparent 70%)}
+.wsw-row button .th svg{width:100%;height:100%}.wsw-row button .th em{font-style:normal;font-size:34px;line-height:74px}
+.wsw-row button b{display:block;font-size:10.5px;font-weight:700;line-height:1.15;padding:0 5px;height:24px;overflow:hidden}
+.wsw-row button small{display:inline-block;margin-top:3px;font-size:11px;font-weight:800;color:#ffe2a0}
+.wsw-row button.lux{background:linear-gradient(170deg,#3d2b10,#140e07);box-shadow:inset 0 0 0 1px rgba(240,200,110,.55)}
+.wsw-row button.own small{color:#8fdcab}.wsw-row button.lock{opacity:.5}
+.wsw-row button.worn{box-shadow:inset 0 0 0 2px #f0c060,0 0 16px rgba(240,190,80,.35)}
+.wsw-row button.worn:after{content:"✓";position:absolute;top:5px;right:6px;width:18px;height:18px;border-radius:50%;background:#f0c060;color:#231503;font-size:11px;font-weight:900;line-height:18px}
+.wsw-row button.all{display:grid;place-items:center;font-size:12px;font-weight:700;color:#e8c675;padding:0}
+.try{width:170px;margin:0 auto 6px;--s:88px;aspect-ratio:3/4;position:relative}
+/* ===== Профиль: премиум ===== */
+#v-me h3{text-transform:uppercase;letter-spacing:.16em;font-size:10.5px;color:#d9b76a;font-weight:800;display:flex;align-items:center;gap:10px;margin:22px 2px 10px}
+#v-me h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(217,183,106,.45),transparent)}
+.idc{position:relative;overflow:hidden;border-radius:24px;padding:18px;color:#f6e7c1;
+  background:radial-gradient(110% 80% at 100% 0%,rgba(255,206,110,.26),transparent 55%),radial-gradient(80% 60% at 0% 100%,rgba(150,30,60,.35),transparent 60%),linear-gradient(140deg,#15110c 0%,#2a2015 50%,#0d0a07 100%);
+  box-shadow:0 0 0 1px rgba(255,210,120,.45),0 22px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,235,180,.22)}
+.idc:after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,240,200,.12) 50%,transparent 58%);animation:shine 6s ease-in-out infinite;pointer-events:none}
+.idc-top{display:flex;justify-content:space-between;align-items:center}
+.idc-main{display:flex;gap:14px;align-items:center;margin-top:14px}
+.idc-av{width:86px;height:86px;flex:none;border-radius:50%;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 40%,#4a3518,#17110a 75%);box-shadow:0 0 0 2px #d9ae55,0 0 0 5px rgba(217,174,85,.18),0 8px 22px rgba(0,0,0,.5)}
+.idc-av svg{position:absolute;left:-4%;top:-2%;width:108%;height:auto}
+.idc-nm{font-size:21px;font-weight:800;line-height:1.15;color:#fff4d8}
+.idc-st{margin-top:3px;font-size:14px;font-weight:700;background:linear-gradient(180deg,#fff0c0,#e0a944);-webkit-background-clip:text;background-clip:text;color:transparent}
+.idc-st i{font-style:normal;-webkit-text-fill-color:initial}
+.idc-sub{font-size:11px;color:#c9b28a;letter-spacing:.05em;margin-top:3px}
+.idc .bar{height:6px;margin:16px 0 6px;background:rgba(255,230,170,.12)}.idc .bar>i{background:linear-gradient(90deg,#b8802e,#ffe3a0)}
+.idc-xp{display:flex;justify-content:space-between;font-size:11px;color:#c9b28a}
+.idc .ladder{gap:5px;margin:14px 0 0}.idc .ladder div{background:rgba(255,230,170,.06);border-radius:10px;font-size:15px;padding:5px 0}.idc .ladder div.ok{box-shadow:inset 0 0 0 1px rgba(232,198,117,.6)}.idc .ladder div.cur{background:linear-gradient(180deg,#6a4b1a,#2c1f0e);box-shadow:inset 0 0 0 1.5px #f0c060,0 0 12px rgba(240,190,80,.3)}
+.qt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.qt button{border:0;border-radius:18px;padding:12px 6px 10px;color:var(--ink);text-align:center;background:linear-gradient(165deg,#2a1c14,#140d0a);box-shadow:inset 0 0 0 1px rgba(232,198,117,.26)}
+.qt button i{display:block;font-style:normal;font-size:22px}.qt button b{display:block;font-size:17px;font-weight:800;color:#ffe6ad;margin-top:4px}.qt button small{display:block;font-size:10.5px;color:#bfa585;letter-spacing:.04em;margin-top:1px}
+.lcard{border-radius:20px;padding:6px 16px;background:linear-gradient(165deg,#24181a,#130b0e);box-shadow:inset 0 0 0 1px rgba(232,198,117,.2)}
+.lcard .perk{border-color:rgba(232,198,117,.12);padding:11px 0;font-size:13.5px}.lcard .perk b{color:#ffe2a0}.lcard .perk.off b{color:#7d6a5c}
+.lstats{display:grid;grid-template-columns:repeat(3,1fr);border-radius:20px;overflow:hidden;background:rgba(232,198,117,.16);gap:1px;box-shadow:0 0 0 1px rgba(232,198,117,.2)}
+.lstats div{background:linear-gradient(170deg,#21161a,#130b0e);padding:12px 8px;text-align:center}
+.lstats small{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#a99075}.lstats b{display:block;font-size:17px;font-weight:800;color:#fff1d0;margin-top:4px}
+#v-me .ach>div{background:linear-gradient(165deg,#22161a,#120a0d);border-radius:18px;padding:12px;opacity:.5;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+#v-me .ach>div.ok{opacity:1;outline:0;box-shadow:inset 0 0 0 1px rgba(240,200,110,.55),0 0 14px rgba(240,190,80,.12)}
+#v-me .ach i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,215,130,.08);font-size:18px}#v-me .ach span{color:#e8c675;font-size:11px}
+.frc{border-radius:20px;padding:16px;background:radial-gradient(90% 70% at 100% 0%,rgba(255,206,110,.16),transparent 60%),linear-gradient(165deg,#25191a,#120a0d);box-shadow:inset 0 0 0 1px rgba(232,198,117,.28)}
+.frc p{margin:0;font-size:13px;color:#d9c3a5}.frc p b{color:#ffe2a0}
+.frc .lstats{margin:12px 0}
+.mfoot{text-align:center;font-size:10px;letter-spacing:.3em;color:#7c6650;margin:22px 0 6px}
 </style>
 </head>
 <body>
@@ -294,13 +346,14 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
     <!-- ТАП -->
     <section class="view" id="v-tap">
       <div class="tapz"><div class="rac" id="coin"><div class="dress" id="dressTap"></div></div></div>
-      <button class="wardbtn" data-go="ward">👔 Гардероб енота</button>
-      <div class="en"><span>⚡</span><div class="bar"><i id="enBar" style="width:100%"></i></div><b class="num" id="enTxt">0 / 0</b></div>
+            <div class="en"><span>⚡</span><div class="bar"><i id="enBar" style="width:100%"></i></div><b class="num" id="enTxt">0 / 0</b></div>
       <div class="stats">
         <div class="pill">За тап<b id="sTap">+1</b></div>
         <div class="pill">Друзья<b id="sFr">0</b></div>
         <div class="pill">Зарядка<b id="sRegen">3/сек</b></div>
       </div>
+      <h3 style="margin:16px 0 6px">Гардероб енота</h3>
+      <div class="wsw"><div class="wsw-chips" id="wswChips"></div><div class="wsw-row" id="wswRow"></div></div>
     </section>
 
     <!-- ПРОКАЧКА -->
@@ -361,24 +414,32 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 
     <!-- ПРОФИЛЬ: статус персонажа, опыт, бонусы, статистика, достижения, друзья -->
     <section class="view" id="v-me">
-      <div class="hero st-card">
-        <div class="st-em" id="stEm">🦝</div><div class="st-name" id="stName">Новичок</div>
-        <div class="st-xp"><span class="num" id="stXp">0</span> опыта · статус <span id="stNum">1/9</span></div>
+      <div class="idc">
+        <div class="idc-top"><span class="pc-logo">RACCOIN</span><span class="pc-tier" id="meTier">MEMBER</span></div>
+        <div class="idc-main">
+          <div class="idc-av" id="meAv"></div>
+          <div style="min-width:0"><div class="idc-nm" id="meName">Енот</div>
+            <div class="idc-st"><i id="stEm">🦝</i> <span id="stName">Новичок</span></div>
+            <div class="idc-sub">Статус <span id="stNum">1/9</span> · <span class="num" id="stXp">0</span> опыта</div></div>
+        </div>
         <div class="bar"><i id="stBar" style="width:0"></i></div>
-        <div class="st-xp" id="stNext">—</div>
+        <div class="idc-xp"><span id="stNext">—</span><span>за прокачку и достижения</span></div>
         <div class="ladder" id="stLadder"></div>
       </div>
-      <p class="note">Опыт растёт, когда ты вкладываешь монеты в прокачку и карточки, и за достижения. Выигрыши в играх опыт не дают.</p>
-      <button class="btn wide ghost" data-go="ward" style="margin-top:10px">👔 Гардероб енота</button>
-      <h3>Бонусы статуса</h3><div class="item" style="display:block" id="stPerks"></div>
-      <div class="item"><div class="ic">⭐</div><div class="info"><b>Ускорить статус</b><small>Покупка за Telegram Stars появится вместе с магазином</small></div><button class="btn ghost off" disabled>Скоро</button></div>
-      <h3>Статистика</h3><div class="stat3" id="stStats"></div>
-      <h3>Достижения <span id="achCount"></span></h3><div class="ach" id="achList"></div>
+      <div class="qt">
+        <button data-go="wd"><i>⭐</i><b class="num" id="qtStars">0</b><small>Баланс</small></button>
+        <button data-go="ward"><i>👔</i><b id="qtWard">0</b><small>Гардероб</small></button>
+        <button data-scroll="achList"><i>🏆</i><b id="achCount">0</b><small>Достижения</small></button>
+      </div>
+      <h3>Привилегии статуса</h3><div class="lcard" id="stPerks"></div>
+      <h3>Статистика</h3><div class="lstats" id="stStats"></div>
+      <h3>Достижения</h3><div class="ach" id="achList"></div>
       <h3>Друзья</h3>
-      <div class="hero"><p>За каждого друга — <b class="num" id="refB1">0</b> монет тебе и ему, с Telegram Premium — <b class="num" id="refB2">0</b>, и +1 к силе тапа</p>
-        <div class="stat3" style="margin:10px 0"><div class="pill">Друзей<b id="frCount">0</b></div><div class="pill">Они заработали<b id="frEarned">0</b></div><div class="pill">К тапу<b id="frTap">+0</b></div></div>
+      <div class="frc"><p>За каждого друга — <b class="num" id="refB1">0</b> монет тебе и ему, с Telegram Premium — <b class="num" id="refB2">0</b>, и +1 к силе тапа</p>
+        <div class="lstats"><div><small>Друзей</small><b id="frCount">0</b></div><div><small>Заработали</small><b id="frEarned">0</b></div><div><small>К тапу</small><b id="frTap">+0</b></div></div>
         <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="invite">🤝 Пригласить друга</button><button class="btn ghost" id="copyLink">🔗</button></div></div>
-      <div id="friendList"><div class="empty">Пока никого. Пригласи первого друга!</div></div>
+      <div id="friendList" style="margin-top:10px"><div class="empty">Пока никого. Пригласи первого друга!</div></div>
+      <div class="mfoot">RACCOIN · MEMBERS CLUB</div>
     </section>
   </main>
 
@@ -395,7 +456,7 @@ details summary{color:var(--mut);font-size:13px;cursor:pointer}
 <div class="shbg" id="shbg"><div class="sheet" id="sheet"></div></div>
 <div class="ov" id="ov"><div class="ovh"><span id="ovT"></span><span class="ov-bal" id="ovBal"><span class="coin sm">R</span><span id="ovBalVal">0</span></span><button id="ovX">Закрыть</button></div><div id="stage"></div></div>
 
-<script src="game-data.js?v=14"></script>
+<script src="game-data.js?v=15"></script>
 <script src="raccoon.js?v=2"></script>
 <script>
 {
@@ -583,18 +644,21 @@ function renderMe(){
   const row=(name,cur,next,u,always)=>`<div class="perk${cur||always?'':' off'}"><span>${name}${np&&next>cur?` <small style="color:var(--gold)">→ ${u(next)} на «${esc(nx[0])}»</small>`:''}</span><b>${cur||always?u(cur):'—'}</b></div>`;
   $('stPerks').innerHTML=row('Доход в час',p.pphPct,np&&np.pphPct,v=>'+'+v+'%')+row('Офлайн-доход',p.offH,np&&np.offH,v=>G.OFFLINE_HOURS+v+' ч',1)+row('Лимит энергии',p.energy,np&&np.energy,v=>'+'+fmt(v));
   const cards=G.CARDS.reduce((a,c)=>a+G.cardLvl(S,c[0]),0);
-  $('stStats').innerHTML=[['Заработано',fmt(S.total)],['В час',fmt(G.pph(S))],['За тап','+'+tapPow()],['Энергия',fmt(G.maxEn(S))],['Карточки',cards+' ур.'],['Серия дней',S.streak||0]].map(a=>`<div class="pill">${a[0]}<b class="num">${a[1]}</b></div>`).join('');
+  $('stStats').innerHTML=[['Заработано',fmt(S.total)],['В час',fmt(G.pph(S))],['За тап','+'+tapPow()],['Энергия',fmt(G.maxEn(S))],['Карточки',cards+' ур.'],['Серия',(S.streak||0)+' дн.']].map(a=>`<div><small>${a[0]}</small><b class="num">${a[1]}</b></div>`).join('');
   const done=G.achDone(S);$('achCount').textContent=done.length+'/'+G.ACHIEVEMENTS.length;
+  $('qtStars').textContent=fmt(S.stars||0);$('qtWard').textContent=G.WARDROBE.filter(w=>G.wardLvl(S,w[0])).length+'/'+G.WARDROBE.length;
+  $('meName').textContent=tgName();const sb0=G.supportBadge(S);$('meTier').textContent=sb0?sb0[1]+' '+sb0[2].toUpperCase():'MEMBER';
+  const ak=JSON.stringify(S.wear||{})+JSON.stringify(S.ward||{});if($('meAv').dataset.k!==ak){$('meAv').dataset.k=ak;$('meAv').innerHTML=dressHTML(S,'a').replace(/<i class="aura[\s\S]*?<\/i>/,'')}
   $('achList').innerHTML=G.ACHIEVEMENTS.map(a=>`<div class="${done.includes(a[0])?'ok':''}"><i>${a[1]}</i><b>${esc(a[2])}</b>${esc(a[3])}<br><span>+${fmt(a[4])} опыта</span></div>`).join('');
-  const sb=G.supportBadge(S);$('stName').textContent=st[0]+(sb?' '+sb[1]:'');
   renderFriends();
 }
+const tgName=()=>(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user&&Telegram.WebApp.initDataUnsafe.user.first_name)||'Енот';
 function renderWallet(){
   const sb=G.supportBadge(S);$('pcTier').textContent=sb?sb[1]+' '+sb[2].toUpperCase():'MEMBER';$('pcStars').textContent=fmt(S.stars||0);$('wdBal').textContent=fmt(S.coins);
-  $('pcName').textContent=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user&&Telegram.WebApp.initDataUnsafe.user.first_name)||'Енот';
+  $('pcName').textContent=tgName();
   $('topups').innerHTML=G.TOPUP_TIERS.map(([n,b],i)=>`<button data-topup="${n}" class="${n===500||n===5000?'hot':''}">${n===500?'<span class="tag2">ПОПУЛЯРНО</span>':n===5000?'<span class="tag2">МАКС</span>':''}<b>⭐ ${fmt(n+b)}</b><small>за ${fmt(n)} ⭐</small><i>${b?'+'+fmt(b)+' бонус':''}</i></button>`).join('');
   const tot=S.supporter||0;$('tiers').innerHTML=G.SUPPORT_BADGES.map(x=>`<div class="${tot>=x[0]?'ok':''} ${sb&&sb[0]===x[0]?'cur':''}"><b>${x[1]}</b><span>${esc(x[2])}</span>от ${fmt(x[0])} ⭐</div>`).join('');
-  $('xlist').innerHTML=G.WARDROBE.filter(w=>w[4]==='stars').sort((a,b)=>b[5]-a[5]).map(w=>{const own=G.wardLvl(S,w[0]),ed=shopEd&&shopEd[w[0]],left=ed?ed.left:null,lux=w[5]>=250;
+  $('xlist').innerHTML=G.WARDROBE.filter(w=>w[4]==='stars').sort((a,b)=>b[5]-a[5]).map(w=>{const own=G.wardLvl(S,w[0]),ed=shopEd&&shopEd[w[0]],left=ed?ed.left:null,lux=G.LUX_IDS.includes(w[0]);
     const th=w[1]==='aura'?`<span style="font-size:38px;line-height:80px;display:block;text-align:center">${w[2]}</span>`:(window.raccoonSVG?raccoonSVG({[w[1]]:w[0]},'x'+w[0]):w[2]);
     return `<div class="${lux?'lux':''}"><span class="xe">${th}</span><div class="xi"><b>${esc(w[3])}</b><small>${lux?'LUXURY · ':''}Тираж ${fmt(w[8])}${ed?' · осталось '+fmt(left):''}</small></div>`+
       (own?`<button class="btn ghost off" disabled>✓ Твоё</button>`:left===0?`<button class="btn ghost off" disabled>Распродано</button>`:`<button class="btn" data-xbuy="${w[0]}">⭐ ${fmt(w[5])}</button>`)+'</div>'}).join('');
@@ -624,9 +688,34 @@ function renderWard(){renderDress();loadShop();$('wearPct').textContent='+'+G.we
     if(!lv&&star)act=left===0?`<button class="btn ghost off" disabled>Распродано</button>`:`<button class="btn" data-xbuy="${w[0]}">⭐ ${fmt(w[5])}</button>`;
     else if(!lv)act=locked?`<button class="btn ghost off" disabled>🔒 Статус «${esc(G.STATUSES[w[6]][0])}»</button>`:`<button class="btn" data-wbuy="${w[0]}">${R} ${fmt(G.wardCost(w,0))}</button>`;
     else act=`<div class="row2"><button class="btn ${worn?'ghost':''}" data-wwear="${w[0]}">${worn?'Снять':'Надеть'}</button>`+(lv<max?`<button class="btn" data-wbuy="${w[0]}" title="Улучшить">⬆ ${fmt(G.wardCost(w,lv))}</button>`:'')+'</div>';
-    return `<div class="${star?'stars':rare?'rare':''} ${worn?'worn':''}"><span class="tag">${star?'⭐ Эксклюзив':rare?'Редкая':'Простая'}</span><div class="w-em">${w[2]}</div><b>${esc(w[3])}</b><small>${bonus}</small>${act}</div>`}).join('')+'</div>').join('')}
+    return `<div class="${star?'stars':rare?'rare':''} ${worn?'worn':''}"><span class="tag">${G.LUX_IDS.includes(w[0])?'💎 Люкс':star?'⭐ Эксклюзив':rare?'Редкая':'Простая'}</span><div class="w-em">${w[2]}</div><b>${esc(w[3])}</b><small>${bonus}</small>${act}</div>`}).join('')+'</div>').join('')}
+const WSW_CROP={body:'40 160 220 210',head:'30 -6 240 190',eyes:'62 76 176 120',neck:'60 168 180 150',hand:'168 236 110 110'};
+const WSW_TABS=[['lux','💎 Люкс'],['own','✓ Моё'],['body','Одежда'],['head','Голова'],['eyes','Очки'],['neck','Шея'],['hand','В лапе'],['aura','Сияние']];
+let wswTab='lux',wswKey='';const thumbCache={};
+function wThumb(w){if(thumbCache[w[0]])return thumbCache[w[0]];
+  const h=(w[1]==='aura'||!window.raccoonSVG)?`<em>${w[2]}</em>`:raccoonSVG({[w[1]]:w[0]},'s'+w[0]).replace('viewBox="0 0 300 400"',`viewBox="${WSW_CROP[w[1]]}" preserveAspectRatio="xMidYMid slice"`);
+  return thumbCache[w[0]]=h}
+function renderStrip(){const k=wswTab+JSON.stringify(S.wear||{})+JSON.stringify(S.ward||{})+G.statusIdx(S);if(k===wswKey)return;wswKey=k;
+  $('wswChips').innerHTML=WSW_TABS.map(([id,n])=>`<button class="${id===wswTab?'on':''}" data-wtab="${id}">${n}</button>`).join('');
+  const si=G.statusIdx(S),lux=new Set(G.LUX_IDS);
+  let list=G.WARDROBE.filter(w=>wswTab==='lux'?lux.has(w[0]):wswTab==='own'?G.wardLvl(S,w[0]):w[1]===wswTab);
+  if(wswTab==='lux')list=list.slice().sort((a,b)=>a[5]-b[5]);else list=list.slice().sort((a,b)=>(G.wardLvl(S,b[0])?1:0)-(G.wardLvl(S,a[0])?1:0));
+  $('wswRow').innerHTML=(list.length?list.map(w=>{const own=G.wardLvl(S,w[0]),worn=S.wear&&S.wear[w[1]]===w[0],star=w[4]==='stars',lock=w[4]==='rare'&&si<w[6]&&!own;
+    const price=own?(worn?'Надето':'Надеть'):lock?'🔒':star?'⭐ '+fmt(w[5]):R+' '+fmt(G.wardCost(w,0));
+    return `<button data-try="${w[0]}" class="${lux.has(w[0])?'lux':''}${own?' own':''}${worn?' worn':''}${lock?' lock':''}"><span class="th">${wThumb(w)}</span><b>${esc(w[3])}</b><small>${price}</small></button>`}).join('')
+    :'<div class="empty" style="padding:14px">Пока пусто — выбери вещь в других разделах</div>')+`<button class="all" data-go="ward">Весь<br>гардероб →</button>`}
+function tryOn(id){const w=G.wardItem(id);if(!w)return;
+  if(G.wardLvl(S,w[0])){if(!S.wear)S.wear={};if(S.wear[w[1]]===w[0])delete S.wear[w[1]];else S.wear[w[1]]=w[0];haptic('light');save();render();return}
+  const star=w[4]==='stars',si=G.statusIdx(S),lock=w[4]==='rare'&&si<w[6];
+  const prev=Object.assign({},S.wear||{},{[w[1]]:w[0]}),fake=Object.assign({},S,{wear:prev,ward:Object.assign({},S.ward||{},{[w[0]]:1})});
+  const info=star?(G.LUX_IDS.includes(w[0])?'Люкс-коллекция':'Эксклюзив')+' · тираж '+fmt(w[8])+' · только внешний вид':w[4]==='rare'?'Редкая вещь · +'+w[7]+'% к доходу':'Простая вещь · +1% к доходу за уровень';
+  sheet(`<div class="try rac">${dressHTML(fake,'p')}</div><h3>${esc(w[3])}</h3><p>${info}</p>`+
+    (lock?`<button class="btn wide ghost off" disabled>🔒 Нужен статус «${esc(G.STATUSES[w[6]][0])}»</button>`:
+    `<button class="btn wide" id="tryBuy">${star?'Купить за ⭐ '+fmt(w[5]):'Купить за '+R+' '+fmt(G.wardCost(w,0))}</button>`)+
+    `<button class="btn wide ghost" data-close="1" style="margin-top:8px">Не сейчас</button>`);
+  const b=$('tryBuy');if(b)b.onclick=()=>{closeSheet();const x=document.createElement('button');x.dataset[star?'xbuy':'wbuy']=w[0];x.style.display='none';document.body.appendChild(x);x.click();setTimeout(()=>x.remove(),0)}}
 let view='games';
-function render(){renderTop();renderDress();({up:renderUp,games:renderGames,tasks:renderTasks,me:renderMe,ward:renderWard,wd:renderWallet})[view]?.()}
+function render(){renderTop();renderDress();if(view==='tap')renderStrip();({up:renderUp,games:renderGames,tasks:renderTasks,me:renderMe,ward:renderWard,wd:renderWallet})[view]?.()}
 async function go(v){view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));document.querySelector('main').scrollTop=0;render();haptic('light');
   if(v==='me'&&ONLINE){try{await save();const d=await api('friends');friendList=d.list;friends=d.count;renderMe()}catch(e){}}
@@ -642,6 +731,9 @@ document.addEventListener('click',async e=>{
   if(t.dataset.go)go(t.dataset.go);
   if(t.dataset.sub){document.querySelectorAll('.tabs2 button').forEach(x=>x.classList.toggle('on',x===t));$('sub-boosts').style.display=t.dataset.sub==='boosts'?'':'none';$('sub-cards').style.display=t.dataset.sub==='cards'?'':'none'}
   if(t.dataset.cat){cat=t.dataset.cat;renderUp()}
+  if(t.dataset.wtab){wswTab=t.dataset.wtab;renderStrip()}
+  if(t.dataset.try)tryOn(t.dataset.try);
+  if(t.dataset.scroll)$(t.dataset.scroll).scrollIntoView({behavior:'smooth',block:'center'});
   if(t.dataset.card&&!t.disabled){const c=G.CARDS.find(x=>x[0]===t.dataset.card),lv=G.cardLvl(S,c[0]),cost=G.cardCost(c,lv);
     sheet(`<div class="em">${ce(c[0])}</div><h3>${esc(c[2])}</h3><p>Доход в час: +${fmt(G.cardInc(c,lv))} ${R}<br>Уровень ${lv} → ${lv+1}</p><button class="btn wide" id="buyCard">${R} Купить за ${fmt(cost)}</button>`);
     $('buyCard').onclick=()=>{if(S.coins<cost)return toast('Не хватает монет');S.coins-=cost;S.cards[c[0]]=lv+1;haptic('medium');closeSheet();toast(c[2]+': уровень '+(lv+1)+' 💼');save();render()}}
